@@ -203,7 +203,7 @@ def get_body(attractor: Attractor) -> Body: return BODIES[attractor]
 
 # --- EPHEMERIDES ---
 
-julian_century: u.Unit = 36525 * u.day
+julian_century: u.Unit = 36_525 * u.day
 
 # ? Planetary ephemeris for the epoch January 1, 2000
 

@@ -13,7 +13,9 @@ from common.app_data import AppData
 from common.web_socket_manager import WebSocketManager
 
 import spacelab.bodies as bd
-import spacelab.interplanetary_trajectories as it
+import spacelab.interplanetary.patched_conics as sl_patched_conics
+import spacelab.interplanetary.planning as sl_planning
+import spacelab.interplanetary.transfers as sl_transfers
 
 # --- HTTP ---
 
@@ -89,31 +91,34 @@ async def post_run(data: schema.OptimalTransferInModelInfo) -> fastapi.responses
         
         flyby_timestamp: time.Time = time.Time(data.flybyDate, scale='utc')
         
-        dv_dep, _ = it.InterplanetaryTrajectories.optimal_transfer(departure_planet=bd.Attractor(data.departureBody),
-                                                                   arrival_planet=bd.Attractor(data.flybyBody),
-                                                                   departure_timestamp=departure_timestamp,
-                                                                   arrival_timestamp=flyby_timestamp,
-                                                                   departure_parking_orbit_radius=departure_parking_orbit_radius,
-                                                                   arrival_orbit_period=data.arrivalOrbitalPeriod * u.hour,
-                                                                   arrival_periapse_radius=arrival_periapse_radius)
+        dv_dep, _, _, _ = sl_transfers.optimal_transfer(
+            departure_planet=bd.Attractor(data.departureBody),
+            arrival_planet=bd.Attractor(data.flybyBody),
+            departure_timestamp=departure_timestamp,
+            arrival_timestamp=flyby_timestamp,
+            departure_parking_orbit_radius=departure_parking_orbit_radius,
+            arrival_orbit_period=data.arrivalOrbitalPeriod * u.hour,
+            arrival_periapsis_radius=arrival_periapse_radius)
         
-        _, dev_arr = it.InterplanetaryTrajectories.optimal_transfer(departure_planet=bd.Attractor(data.flybyBody),
-                                                                    arrival_planet=bd.Attractor(data.arrivalBody),
-                                                                    departure_timestamp=flyby_timestamp,
-                                                                    arrival_timestamp=arrival_timestamp,
-                                                                    departure_parking_orbit_radius=departure_parking_orbit_radius,
-                                                                    arrival_orbit_period=data.arrivalOrbitalPeriod * u.hour,
-                                                                    arrival_periapse_radius=arrival_periapse_radius)
+        _, dev_arr, _, _ = sl_transfers.optimal_transfer(
+            departure_planet=bd.Attractor(data.flybyBody),
+            arrival_planet=bd.Attractor(data.arrivalBody),
+            departure_timestamp=flyby_timestamp,
+            arrival_timestamp=arrival_timestamp,
+            departure_parking_orbit_radius=departure_parking_orbit_radius,
+            arrival_orbit_period=data.arrivalOrbitalPeriod * u.hour,
+            arrival_periapsis_radius=arrival_periapse_radius)
     
     else:
     
-        dv_dep, dev_arr = it.InterplanetaryTrajectories.optimal_transfer(departure_planet=bd.Attractor(data.departureBody),
-                                                                         arrival_planet=bd.Attractor(data.arrivalBody),
-                                                                         departure_timestamp=departure_timestamp,
-                                                                         arrival_timestamp=arrival_timestamp,
-                                                                         departure_parking_orbit_radius=departure_parking_orbit_radius,
-                                                                         arrival_orbit_period=data.arrivalOrbitalPeriod * u.hour,
-                                                                         arrival_periapse_radius=arrival_periapse_radius)
+        dv_dep, dev_arr, _, _ = sl_transfers.optimal_transfer(
+            departure_planet=bd.Attractor(data.departureBody),
+            arrival_planet=bd.Attractor(data.arrivalBody),
+            departure_timestamp=departure_timestamp,
+            arrival_timestamp=arrival_timestamp,
+            departure_parking_orbit_radius=departure_parking_orbit_radius,
+            arrival_orbit_period=data.arrivalOrbitalPeriod * u.hour,
+            arrival_periapsis_radius=arrival_periapse_radius)
     
     result: schema.OptimalTransferOutModelInfo = schema.OptimalTransferOutModelInfo(
         departureDeltaV=dv_dep.to_value(u.km / u.s),
@@ -139,11 +144,10 @@ async def put_synodic_period(data: schema.SynodicPeriodInModelInfo) -> fastapi.r
     
     arrival_planet: bd.Attractor = bd.Attractor(data.arrivalPlanet.lower())
     
-    synodic_period: u.Quantity = it.InterplanetaryTrajectories.synodic_period(departure_planet=departure_planet,
-                                                                              arrival_planet=arrival_planet)
+    synodic_period: u.Quantity = sl_planning.synodic_period(
+        departure_planet=departure_planet, arrival_planet=arrival_planet)
 
-    phi_0, phi_f, wait_time = it.InterplanetaryTrajectories.wait_time(departure_planet=departure_planet,
-                                                                      arrival_planet=arrival_planet)
+    phi_0, phi_f, wait_time = sl_planning.wait_time(departure_planet=departure_planet, arrival_planet=arrival_planet)
 
     result: schema.SynodicPeriodOutModelInfo = schema.SynodicPeriodOutModelInfo(
         synodicPeriod=synodic_period.to_value(u.day),
@@ -170,10 +174,10 @@ async def put_sphere_of_influence(data: schema.SphereOfInfluenceInModelInfo) -> 
     body: bd.Attractor = bd.Attractor(data.body.lower())
 
     sphere_of_influence: u.Quantity =\
-        it.InterplanetaryTrajectories.sphere_of_influence(body=body, main_attractor=main_attractor, approximation=False)
+        sl_planning.sphere_of_influence(body=body, main_attractor=main_attractor, approximation=False)
     
     sphere_of_influence_approximated: u.Quantity =\
-        it.InterplanetaryTrajectories.sphere_of_influence(body=body, main_attractor=main_attractor, approximation=True)
+        sl_planning.sphere_of_influence(body=body, main_attractor=main_attractor, approximation=True)
 
     result: schema.SphereOfInfluenceOutModelInfo = schema.SphereOfInfluenceOutModelInfo(
         sphereOfInfluence=sphere_of_influence.to_value(u.km),
@@ -205,14 +209,14 @@ async def put_transfer(data: schema.TransferInModelInfo) -> fastapi.responses.JS
     
     arrival_parking_orbit_radius: u.Quantity = arrival_planet_radius + data.arrivalParkingOrbitHeight * u.km
 
-    dv_departure, hyperbola_departure = it.InterplanetaryTrajectories.departure(departure_planet=departure_planet,
-                                                                                arrival_planet=arrival_planet,
-                                                                                periapse_radius=departure_parking_orbit_radius)
+    dv_departure, hyperbola_departure = sl_patched_conics.departure(
+        departure_planet=departure_planet,
+        arrival_planet=arrival_planet,
+        periapsis_radius=departure_parking_orbit_radius)
 
 
-    dv, hyperbola_arrival, _ = it.InterplanetaryTrajectories.rendezvous_with_circular_orbit(departure_planet=departure_planet,
-                                                                                            arrival_planet=arrival_planet,
-                                                                                            radius=arrival_parking_orbit_radius)
+    dv, hyperbola_arrival, _ = sl_patched_conics.rendezvous_with_circular_orbit(
+        departure_planet=departure_planet, arrival_planet=arrival_planet, radius=arrival_parking_orbit_radius)
     
     result: schema.TransferOutModelInfo = schema.TransferOutModelInfo(
         departureDeltaV=dv_departure.to_value(u.km / u.s),
@@ -276,7 +280,7 @@ async def put_non_hohmann_transfer(data: schema.NonHohmannTransferInModelInfo) -
 
     for v_inf in v_inf_values:
         
-        tof, ta, _, _ = it.InterplanetaryTrajectories.non_hohmann_transfer(
+        tof, ta, _, _ = sl_transfers.non_hohmann_transfer(
             departure_planet=departure_planet,
             arrival_planet=arrival_planet,
             hyperbolic_excess_velocity=v_inf * u.km / u.s

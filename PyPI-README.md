@@ -199,6 +199,70 @@ print(final_radius)
 print(propellant_mass)
 ```
 
+## Proximity Operations
+
+The `spacelab.proximity` package provides tools for spacecraft relative motion, rendezvous, and close-proximity operations:
+
+- Propagate linearized relative motion in the LVLH frame
+- Model near-circular relative motion with eccentricity terms
+- Convert between LVLH and geocentric-equatorial coordinate representations
+- Apply Clohessy-Wiltshire equations and rendezvous maneuver solutions
+- Analyze launch, homing, closing, phasing, and final-approach trajectories
+
+For example, propagate the relative state of a chaser around an Earth target:
+
+```python
+import numpy as np
+from astropy import units as u
+from astropy.time import TimeDelta
+
+from spacelab.bodies import Attractor
+from spacelab.proximity.relative_motion import RelativeMotion
+
+motion = RelativeMotion()
+motion.init(
+  attractor=Attractor.EARTH,
+  position=np.array([7000, 0, 0]) * u.km,
+  velocity=np.array([0, 7.5, 0]) * u.km / u.s,
+  relative_position=np.array([1, 0.2, 0.1]) * u.km,
+  relative_velocity=np.array([0.001, 0.002, 0]) * u.km / u.s,
+)
+
+result = motion.propagate_for(TimeDelta(60 * u.s))
+if result.success:
+  print(result.time[-1])
+```
+
+## Interplanetary
+
+The `spacelab.interplanetary` package provides mission planning, transfer, flyby, and patched-conics tools:
+
+- Calculate synodic periods, launch wait times, sphere of influence, and planetary ephemerides
+- Solve optimal and non-Hohmann interplanetary transfers
+- Model planetary departure and arrival hyperbolic trajectories
+- Analyze flybys, periapsis radius optimization, circular-orbit rendezvous, and entry interfaces
+- Construct patched-conics mission sequences
+
+For example, calculate the synodic period and launch wait time for an Earth-Mars transfer:
+
+```python
+from spacelab.bodies import Attractor
+from spacelab.interplanetary.planning import synodic_period, wait_time
+
+synodic = synodic_period(
+  departure_planet=Attractor.EARTH,
+  arrival_planet=Attractor.MARS,
+)
+
+initial_phase, final_phase, wait = wait_time(
+  departure_planet=Attractor.EARTH,
+  arrival_planet=Attractor.MARS,
+)
+
+print(synodic)
+print(wait)
+```
+
 ## Installation
 
 ```bash
