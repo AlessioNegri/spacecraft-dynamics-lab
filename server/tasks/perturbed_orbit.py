@@ -13,11 +13,10 @@ from common.web_socket_manager import WebSocketManager
 
 import spacelab.bodies as bd
 import spacelab.common as cm
-import spacelab.orbital_perturbations as op
 import spacelab.models.orbital_elements as sl_orbital_elements
 import spacelab.orbit.representation as sl_representation
-import spacelab.orbit.time as sl_time
-import spacelab.orbit.determination as od
+import spacelab.perturbations.orbit as sl_orbit
+import spacelab.models.results as sl_results
 
 async def orbital_perturbations_analysis(payload: schema.SimulationModel, wsm: WebSocketManager, data: AppData) -> dict:
     """Asynchronous execution of orbital perturbations analysis
@@ -157,26 +156,26 @@ def compute_orbital_perturbations(payload: schema.SimulationModel, data: AppData
         
         # * Propagate orbit and store results
         
-        JD_0: float = sl_time.timestamp_2_julian_day(timestamp)
-        
         delta: t.TimeDelta = t.TimeDelta(step)
         
-        orbit: op.OrbitalPerturbations = op.OrbitalPerturbations()
+        orbit = sl_orbit.Orbit()
         
-        orbit.init(attractor=attractor,
-                   position=r_0,
-                   velocity=v_0,
-                   julian_day=JD_0,
-                   ballistic_coefficient=payload.ballisticCoefficient * u.m**2 / u.kg,
-                   ballistic_coefficient_srp=payload.ballisticCoefficientSRP * u.m**2 / u.kg)
+        orbit.init(
+            attractor=attractor,
+            position=r_0,
+            velocity=v_0,
+            timestamp=timestamp,
+            ballistic_coefficient_drag=payload.ballisticCoefficient * u.m**2 / u.kg,
+            ballistic_coefficient_srp=payload.ballisticCoefficientSRP * u.m**2 / u.kg)
         
-        orbit.choose_perturbations(atmospheric_drag=payload.atmosphericDrag,
-                                   gravitational_perturbation=payload.gravitationalPerturbation,
-                                   solar_radiation_pressure=payload.solarRadiationPressure,
-                                   lunar_gravity=payload.lunarGravity,
-                                   solar_gravity=payload.solarGravity)
+        orbit.choose_perturbations(
+            atmospheric_drag=payload.atmosphericDrag,
+            gravitational_perturbation=payload.gravitationalPerturbation,
+            solar_radiation_pressure=payload.solarRadiationPressure,
+            lunar_gravity=payload.lunarGravity,
+            solar_gravity=payload.solarGravity)
         
-        result: op.ResultOP = orbit.propagate_gauss_for(delta=delta)
+        result: sl_results.ResultOP = orbit.propagate_gauss_for(delta=delta)
         
         for i, oe_i in enumerate(result.orbital_elements):
             

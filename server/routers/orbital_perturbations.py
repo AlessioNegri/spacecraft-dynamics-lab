@@ -8,7 +8,8 @@ import tasks.perturbed_orbit as perturbed_orbit
 
 import astropy.units as u
 
-import spacelab.orbital_perturbations as op
+import spacelab.perturbations.design as sl_design
+import spacelab.perturbations.drag as sl_drag
 import spacelab.models.orbital_elements as sl_orbital_elements
 import spacelab.bodies as bodies
 
@@ -84,7 +85,7 @@ async def put_nodal_regression_rate(data: schema.NodalRegressionInModelInfo) -> 
                                                   argument_of_periapsis=0 * u.deg,
                                                   true_anomaly=0 * u.deg)
 
-    rates = op.OrbitalPerturbations.nodal_regression_rate(attractor=attractor, orbital_elements=oe)
+    rates = sl_design.nodal_regression_rate(attractor=attractor, orbital_elements=oe)
 
     result: schema.NodalRegressionOutModelInfo = schema.NodalRegressionOutModelInfo(
         gravitational=rates[0].to_value(u.deg / u.day),
@@ -116,7 +117,7 @@ async def put_apsidal_rotation_rate(data: schema.ApsidalRotationInModelInfo) -> 
                                                   argument_of_periapsis=data.orbitalElements.aop * u.deg,
                                                   true_anomaly=data.orbitalElements.ta * u.deg)
 
-    rates = op.OrbitalPerturbations.apsidal_rotation_rate(attractor=attractor, orbital_elements=oe)
+    rates = sl_design.apsidal_rotation_rate(attractor=attractor, orbital_elements=oe)
 
     result: schema.ApsidalRotationOutModelInfo = schema.ApsidalRotationOutModelInfo(
         gravitational=rates[0].to_value(u.deg / u.day),
@@ -150,9 +151,8 @@ async def put_sun_synchronous_inclination(data: schema.SunSynchronousInModelInfo
 
     nodal_regression_rate: u.Quantity = data.nodalRegressionRate * u.deg / u.day
 
-    inclination: u.Quantity = op.OrbitalPerturbations.sun_synchronous_inclination(attractor=attractor,
-                                                                                  orbital_elements=oe,
-                                                                                  nodal_regression_rate=nodal_regression_rate)
+    inclination: u.Quantity = sl_design.sun_synchronous_inclination(
+        attractor=attractor, orbital_elements=oe, nodal_regression_rate=nodal_regression_rate)
 
     result: schema.SunSynchronousOutModelInfo = schema.SunSynchronousOutModelInfo(
         inclination=inclination.to_value()
@@ -184,7 +184,7 @@ async def put_frozen_orbit_type_2() -> fastapi.responses.JSONResponse:
 
         for inclination in inclinations:
                 
-            e_f_0, e_f = op.OrbitalPerturbations.frozen_orbit_type_2(
+            e_f_0, e_f = sl_design.frozen_orbit_type_2(
                 semimajor_axis=semimajor_axis * u.km,
                 inclination=inclination * u.deg
             )
@@ -203,7 +203,7 @@ async def put_frozen_orbit_type_2() -> fastapi.responses.JSONResponse:
         semimajorAxis=semimajor_axes.tolist() / R_E,
         firstOrderEccentricity=first_order_eccentricity,
         eccentricity=eccentricity,
-        type1Inclination=op.OrbitalPerturbations.frozen_orbit_type_1().to_value(u.deg)
+        type1Inclination=sl_design.frozen_orbit_type_1().to_value(u.deg)
     )
 
     return fastapi.responses.JSONResponse(status_code=fastapi.status.HTTP_200_OK, content=result.model_dump())
@@ -225,7 +225,7 @@ async def put_frozen_sun_synchronous_orbit() -> fastapi.responses.JSONResponse:
 
     for semimajor_axis in semimajor_axes:
         
-        _, e_f_sso = op.OrbitalPerturbations.frozen_sun_synchronous_orbit(
+        _, e_f_sso = sl_design.frozen_sun_synchronous_orbit(
             semimajor_axis=semimajor_axis * u.km,
             inclination=90 * u.deg
         )
@@ -253,24 +253,30 @@ async def put_commensurate_orbits() -> fastapi.responses.JSONResponse:
 
     R_E: float = bodies.BODIES[bodies.Attractor.EARTH].R_E.to_value(u.km)
     
-    k_values: tuple[int, ...] = (
-        149, 147, 143, 141, 139, 137, 133, 131, 134, 130, 128, 127, 125, 124, 122, 121,
-        119, 118, 117, 115, 113, 111, 109, 107, 105, 104, 103, 102, 101, 100, 99, 97,
-        96, 95, 94, 93, 92, 89, 85, 83, 79, 74, 73, 72, 71, 69, 68, 67, 66, 59, 57,
-        55, 53, 44, 43, 41, 40, 29, 27, 14, 13
-    )
+    rc_k_values: dict = {
+        1: [13, 14],
+        2: [27, 29],
+        3: [10, 41, 43, 44],
+        4: [53, 55, 57, 59],
+        5: [66, 67, 68, 69, 71, 72, 73, 74],
+        6: [79, 83, 85, 89],
+        7: [92, 93, 94, 95, 96, 97, 99, 100, 101, 102, 103, 104],
+        8: [105, 107, 109, 111, 113, 115, 117, 119],
+        9: [118, 119, 121, 120, 124, 125, 127, 128, 130, 131, 133, 134],
+        10: [131, 133, 137, 139, 141, 143, 147, 149]
+    }
     
     altitudes: list[float] = []
     repeat_cycles: list[int] = []
     orbital_revolutions: list[int] = []
 
-    for repeat_cycle in range(1, 11):
+    for repeat_cycle in rc_k_values.keys():
         
-        for k in k_values:
+        for k in rc_k_values[repeat_cycle]:
             
             # ? The first result is inclination-independent; only the corrected radius depends on inclination.
             
-            sma_zeroth, _ = op.OrbitalPerturbations.commensurate_orbit(
+            sma_zeroth, _ = sl_design.commensurate_orbit(
                 inclination=0 * u.deg,
                 k_orbital_revolutions=k,
                 l_terrestrial_revolutions=repeat_cycle
@@ -315,21 +321,21 @@ async def put_gps_orbit() -> fastapi.responses.JSONResponse:
 
     for longitude in longitudes:
         
-        drift_32_quantity: u.Quantity = op.OrbitalPerturbations.gps_orbit(
+        drift_32_quantity: u.Quantity = sl_design.gps_orbit(
             inclination=55 * u.deg,
             longitude_ascending_node=longitude * u.deg,
             use_harmonics_32=True,
             use_harmonics_44=False,
             use_harmonics_52=False
         )
-        drift_3244_quantity: u.Quantity = op.OrbitalPerturbations.gps_orbit(
+        drift_3244_quantity: u.Quantity = sl_design.gps_orbit(
             inclination=55 * u.deg,
             longitude_ascending_node=longitude * u.deg,
             use_harmonics_32=True,
             use_harmonics_44=True,
             use_harmonics_52=False
         )
-        drift_324452_quantity: u.Quantity = op.OrbitalPerturbations.gps_orbit(
+        drift_324452_quantity: u.Quantity = sl_design.gps_orbit(
             inclination=55 * u.deg,
             longitude_ascending_node=longitude * u.deg,
             use_harmonics_32=True,
@@ -337,22 +343,19 @@ async def put_gps_orbit() -> fastapi.responses.JSONResponse:
             use_harmonics_52=True
         )
 
-        geo_drift_22_quantity: u.Quantity = op.OrbitalPerturbations.geo_orbit(
-            inclination=0 * u.deg,
+        geo_drift_22_quantity: u.Quantity = sl_design.geo_orbit(
             longitude_ascending_node=longitude * u.deg,
             use_harmonics_22=True,
             use_harmonics_31=False,
             use_harmonics_33=False
         )
-        geo_drift_2231_quantity: u.Quantity = op.OrbitalPerturbations.geo_orbit(
-            inclination=0 * u.deg,
+        geo_drift_2231_quantity: u.Quantity = sl_design.geo_orbit(
             longitude_ascending_node=longitude * u.deg,
             use_harmonics_22=True,
             use_harmonics_31=True,
             use_harmonics_33=False
         )
-        geo_drift_223133_quantity: u.Quantity = op.OrbitalPerturbations.geo_orbit(
-            inclination=0 * u.deg,
+        geo_drift_223133_quantity: u.Quantity = sl_design.geo_orbit(
             longitude_ascending_node=longitude * u.deg,
             use_harmonics_22=True,
             use_harmonics_31=True,
@@ -396,13 +399,13 @@ async def put_drag_orbit_times(data: schema.DragOrbitTimesInModelInfo) -> fastap
     
     periapsis_radius: u.Quantity = semimajor_axis * (1 - eccentricity)
 
-    circularization_time: u.Quantity = op.OrbitalPerturbations.drag_circularization_time(
+    circularization_time: u.Quantity = sl_drag.circularization_time(
         semimajor_axis=semimajor_axis,
         eccentricity=eccentricity,
         ballistic_coefficient=ballistic_coefficient
     )
     
-    orbit_lifetime: u.Quantity = op.OrbitalPerturbations.drag_orbit_lifetime(
+    orbit_lifetime: u.Quantity = sl_drag.orbit_lifetime(
         semimajor_axis=periapsis_radius,
         ballistic_coefficient=ballistic_coefficient
     )

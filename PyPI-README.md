@@ -80,6 +80,7 @@ The `spacelab.models` package provides shared data structures and physical model
 - Result containers for dynamics, maneuvers, and perturbation calculations
 - A rocket motor model for maneuver and propellant calculations
 - Atmospheric density models, including USSA76 and CIRA-72
+- Environment utilities for Sun and Moon position, Earth shadow, and sunlight percentage
 - Earth gravitational multipole coefficients for perturbation analysis
 
 Many model values use `astropy.units.Quantity` so calculations can retain and validate physical units.
@@ -95,6 +96,24 @@ elements = OrbitalElements(
   eccentricity=0.01 * u.one,
   inclination=28.5 * u.deg,
 )
+```
+
+The environment model also provides Sun and Moon ephemerides and Earth-shadow calculations:
+
+```python
+from astropy.time import Time
+
+from spacelab.models.environment import sun_position, moon_position
+
+position_sun, apparent_longitude, obliquity = sun_position(
+  Time("2026-01-01T00:00:00", scale="utc")
+)
+position_moon = moon_position(
+  Time("2026-01-01T00:00:00", scale="utc")
+)
+
+print(position_sun)
+print(position_moon)
 ```
 
 ## N-Body Models
@@ -261,6 +280,39 @@ initial_phase, final_phase, wait = wait_time(
 
 print(synodic)
 print(wait)
+```
+
+## Perturbations
+
+The `spacelab.perturbations` package provides perturbed two-body propagation and mission-design utilities:
+
+- Cowell, Encke, and Gauss variational-equations propagation methods
+- Atmospheric drag and gravitational-harmonics perturbations
+- Solar radiation pressure and lunar or solar third-body gravity
+- Nodal regression, apsidal rotation, sun-synchronous and frozen-orbit design
+- Epoch progression, draconitic motion, commensurate orbits, GPS, and geostationary orbit calculations
+
+For example, initialize an orbit and enable selected perturbations:
+
+```python
+import numpy as np
+from astropy import units as u
+
+from spacelab.bodies import Attractor
+from spacelab.perturbations.orbit import Orbit
+
+orbit = Orbit()
+orbit.init(
+  attractor=Attractor.EARTH,
+  position=np.array([7000, 0, 0]) * u.km,
+  velocity=np.array([0, 7.5, 0]) * u.km / u.s,
+  ballistic_coefficient_drag=0.015 * u.m**2 / u.kg,
+)
+
+orbit.choose_perturbations(
+  atmospheric_drag=True,
+  gravitational_perturbation=True,
+)
 ```
 
 ## Installation

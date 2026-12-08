@@ -239,7 +239,7 @@ def test_non_impulsive_maneuver_1():
     assert np.isclose(oe.eccentricity.to_value(u.dimensionless_unscaled), 0.00867, atol=1e-5)
     assert np.isclose(oe.argument_of_periapsis.to_value(u.deg), 80.85, atol=1e-2)
 
-@pytest.mark.skip(reason="Too long to run (0:07:55)")
+@pytest.mark.slow
 def test_non_impulsive_maneuver_2():
     """:cite:`curtis` EXAMPLE 6.17"""
     

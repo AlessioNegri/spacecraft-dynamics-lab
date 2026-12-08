@@ -19,7 +19,7 @@ def wrap_angle(angle: u.Quantity, low: u.Quantity = 0 * u.deg, high: u.Quantity 
     
     err_msg: str | None = sl_validator.validate_quantity("wrapped angle", angle, u.deg)
     
-    if err_msg != None: sl_logger.logger.warning(err_msg); return 0 * u.deg
+    if err_msg != None: sl_logger.logger.warning(err_msg); return angle
     
     wrapped_angle: u.Quantity = (((angle - low) % (high - low)) + low)
     

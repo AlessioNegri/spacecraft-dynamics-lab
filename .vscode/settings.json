@@ -1,7 +1,8 @@
 {
     "terminal.integrated.defaultProfile.windows": "Command Prompt",
     "python.testing.pytestArgs": [
-        "tests"
+        "tests",
+        "--runslow"
     ],
     "python.testing.unittestEnabled": false,
     "python.testing.pytestEnabled": true,
@@ -16,5 +17,20 @@
     "workbench.editor.enablePreviewFromCodeNavigation": true,
     "workbench.list.openMode": "singleClick",
     "python.analysis.include": [ "spacelab/**", "server/**", "tests/**" ],
-    "python.analysis.typeCheckingMode": "off"
+    "python.analysis.typeCheckingMode": "off",
+    "editor.rulers": [
+        {
+            "column": 100,
+            "color": "#EFBF0480"
+        },
+        {
+            "column": 120,
+            "color": "#DC143C80"
+        }
+    ],
+    "editor.fontFamily": "FiraCode Nerd Font Mono",
+    "editor.fontLigatures": true,
+    "terminal.integrated.fontFamily": "'FiraCode Nerd Font Mono'",
+    "debug.console.fontFamily": "'FiraCode Nerd Font Mono'",
+    "outputView.fontFamily": "'FiraCode Nerd Font Mono'"
 }
