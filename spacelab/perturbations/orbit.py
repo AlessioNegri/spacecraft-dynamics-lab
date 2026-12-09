@@ -572,7 +572,7 @@ class Orbit():
         
         r: float = np.sqrt(x**2 + y**2 + z**2)
         
-        mu: float = sl_bodies.BODIES[self.attractor].mu.to_value(u.km**3 / u.s**2)
+        mu: float = sl_bodies.BODIES[self.attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
         
         # ? Perturbations
         
@@ -700,7 +700,7 @@ class Orbit():
         
         dr, dv = X[:3], X[3:]
         
-        mu: float = sl_bodies.BODIES[self.attractor].mu.to_value(u.km**3 / u.s**2)
+        mu: float = sl_bodies.BODIES[self.attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
         
         # >>> Osculating state on the perturbed orbit
         
@@ -856,7 +856,7 @@ class Orbit():
             argument_of_periapsis=argp * u.rad,
             true_anomaly=ta * u.rad)
         
-        mu: float = sl_bodies.BODIES[self.attractor].mu.to_value(u.km**3 / u.s**2)
+        mu: float = sl_bodies.BODIES[self.attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
         
         r: float = h**2 / (mu * (1 + ecc * np.cos(ta)))
         

@@ -47,7 +47,7 @@ def test_cowell_method_atmospheric_drag():
             result.velocity_y[-1].to_value(u.km / u.s),
             result.velocity_z[-1].to_value(u.km / u.s)]) * u.km / u.s)
     
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
     
     assert np.isclose((params.apoapsis_radius - R_E).to_value(u.km), 850, atol=1e-0)
     

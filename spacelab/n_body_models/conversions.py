@@ -83,11 +83,11 @@ def cartesian_to_orbit_parameters(
     
     v_m: float = np.linalg.norm(v)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to(u.km**3 / u.s**2).to_value()
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to(u.km**3 / u.s**2).to_value()
     
-    g_0: float = sl_bodies.BODIES[attractor].g_0.to(u.km / u.s**2).to_value()
+    g_0: float = sl_bodies.BODIES[attractor].standard_gravity.to(u.km / u.s**2).to_value()
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to(u.km).to_value()
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to(u.km).to_value()
     
     # ? Angular Momentum
     

@@ -118,7 +118,7 @@ def constant_tangential_thrust_transfer_from_time(
 
     # * initial_radius above attractor radius
 
-    attractor_radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    attractor_radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
 
     if initial_radius.to_value(u.km) <= attractor_radius:
 
@@ -128,7 +128,7 @@ def constant_tangential_thrust_transfer_from_time(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     m_0: float = rocket_motor.spacecraft_mass.to_value(u.kg)
     
@@ -226,7 +226,7 @@ def constant_tangential_thrust_transfer_from_radius(
 
     # * initial_radius above attractor radius
 
-    attractor_radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    attractor_radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
 
     if initial_radius.to_value(u.km) <= attractor_radius:
 
@@ -250,9 +250,9 @@ def constant_tangential_thrust_transfer_from_radius(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     m_0: float = rocket_motor.spacecraft_mass.to_value(u.kg)
     
@@ -395,7 +395,7 @@ def non_impulsive_maneuver( # NOSONAR python:S3776
 
     # * supplied radii above attractor radius
 
-    attractor_radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    attractor_radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     initial_radius_km: float = initial_radius.to_value(u.km)
     final_radius_km: float = final_radius.to_value(u.km)
 
@@ -617,7 +617,7 @@ def inclination_change_maneuver(
 
     # * radius above attractor radius
 
-    attractor_radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    attractor_radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
 
     if radius.to_value(u.km) <= attractor_radius:
 
@@ -639,7 +639,7 @@ def inclination_change_maneuver(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     m_0: float = rocket_motor.spacecraft_mass.to_value(u.kg)
     
@@ -741,7 +741,7 @@ def inclined_circular_orbits_transfer(
 
     # * radii above attractor radius
 
-    attractor_radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    attractor_radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
 
     if initial_radius.to_value(u.km) <= attractor_radius:
 
@@ -769,7 +769,7 @@ def inclined_circular_orbits_transfer(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     m_0: float = rocket_motor.spacecraft_mass.to_value(u.kg)
     

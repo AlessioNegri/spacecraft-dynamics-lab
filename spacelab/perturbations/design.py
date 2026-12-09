@@ -80,11 +80,11 @@ def nodal_regression_rate(
     
     # ? Parameters
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one)
     
     a: float = orbital_elements.semimajor_axis.to_value(u.km)
     
@@ -98,7 +98,7 @@ def nodal_regression_rate(
     
     # ? Nodal regression rate - gravitational perturbation
     
-    if sl_bodies.BODIES[attractor].J2 is None:
+    if sl_bodies.BODIES[attractor].zonal_harmonic_2 is None:
         
         nrr_gravity: u.Quantity = 0.0 * u.rad / u.s
     
@@ -171,15 +171,15 @@ def sun_synchronous_inclination(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if sl_bodies.BODIES[attractor].J2 is None: return 0.0 * u.deg
+    if sl_bodies.BODIES[attractor].zonal_harmonic_2 is None: return 0.0 * u.deg
     
     # ? Parameters
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one)
     
     a: float = orbital_elements.semimajor_axis.to_value(u.km)
     
@@ -250,11 +250,11 @@ def apsidal_rotation_rate(
     
     # ? Parameters
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one)
     
     a: float = orbital_elements.semimajor_axis.to_value(u.km)
     
@@ -268,7 +268,7 @@ def apsidal_rotation_rate(
     
     # ? Apsidal rotation rate - gravitational perturbation
     
-    if sl_bodies.BODIES[attractor].J2 is None:
+    if sl_bodies.BODIES[attractor].zonal_harmonic_2 is None:
         
         arr_gravity: u.Quantity = 0.0 * u.rad / u.s
     
@@ -335,11 +335,11 @@ def epoch_progression_rate(
     
     # ? Parameters
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one)
     
     a: float = orbital_elements.semimajor_axis.to_value(u.km)
     
@@ -352,7 +352,7 @@ def epoch_progression_rate(
     
     # ? Progression of epoch - gravitational perturbation
     
-    if sl_bodies.BODIES[attractor].J2 is None:
+    if sl_bodies.BODIES[attractor].zonal_harmonic_2 is None:
         
         arr_gravity: u.Quantity = 0.0 * u.rad / u.s
     
@@ -436,7 +436,7 @@ def frozen_orbit_type_2(
     
     # >>> Algorithm
     
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     sma: float = semimajor_axis.to_value(u.km)
     inc: float = inclination.to_value(u.rad)
@@ -520,7 +520,7 @@ def frozen_sun_synchronous_orbit(
     
     # >>> Algorithm
     
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     sma: float = semimajor_axis.to_value(u.km)
     inc: float = inclination.to_value(u.rad)
@@ -614,7 +614,7 @@ def draconitic_motion(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     sma: float = semimajor_axis.to_value(u.km)
     inc: float = inclination.to_value(u.rad)
@@ -704,9 +704,9 @@ def commensurate_orbit(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
-    omega: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].omega.to_value(u.rad / u.s)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
+    omega: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].rotation_rate.to_value(u.rad / u.s)
     
     inc: float = inclination.to_value(u.rad)
     k: int = k_orbital_revolutions
@@ -815,8 +815,8 @@ def gps_orbit(
     inc: float = inclination.to_value(u.rad)
     lambda_omega: float = longitude_ascending_node.to_value(u.rad)
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     earth_harmonics = sl_gravitational_multipoles.GravitationalMultipoles()
     
@@ -939,8 +939,8 @@ def geo_orbit(
     
     lambda_omega: float = longitude_ascending_node.to_value(u.rad)
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     earth_harmonics = sl_gravitational_multipoles.GravitationalMultipoles()
     

@@ -175,7 +175,7 @@ def gibbs_method(
     r_2: np.ndarray = position_2.to_value(u.km)
     r_3: np.ndarray = position_3.to_value(u.km)
     
-    mu: float = bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Norm
     
@@ -385,7 +385,7 @@ def lambert(
     r_1: np.ndarray = departure_position.to_value(u.km)
     r_2: np.ndarray = arrival_position.to_value(u.km)
     
-    mu: float = bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     dt: float = delta_time.to_value(u.s)
     
@@ -618,7 +618,7 @@ def predict_from_angle_range(
     
     da_dt: float = elevation_rate.to_value(u.rad / u.s)
     
-    omega: float = bodies.BODIES[attractor].omega.to_value(u.rad / u.s)
+    omega: float = bodies.BODIES[attractor].rotation_rate.to_value(u.rad / u.s)
     
     theta: float = local_sidereal_time.to_value(u.rad)
     
@@ -771,7 +771,7 @@ def predict_from_gauss_method(
     
     # >>> Algorithm
     
-    mu: float = bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     alpha: np.ndarray = right_ascension_list.to_value(u.rad)
     
@@ -1038,7 +1038,7 @@ def predict_from_gauss_method_extended( # NOSONAR python:S3776
         ]
     )
     
-    mu: float = bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     f_1_prev: float = 0
     f_3_prev: float = 0
@@ -1269,7 +1269,7 @@ def herrick_gibbs_method(
     t_2: np.ndarray = time_2.to_value(u.s)
     t_3: np.ndarray = time_3.to_value(u.s)
     
-    mu: float = bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     r_1_m: float = np.linalg.vector_norm(r_1)
     r_2_m: float = np.linalg.vector_norm(r_2)

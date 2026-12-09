@@ -110,9 +110,9 @@ def perturbing_acceleration_gef(
     
     r: float = np.linalg.vector_norm(r_sc)
     
-    omega: float = sl_bodies.BODIES[attractor].omega.to_value(u.rad / u.s)
+    omega: float = sl_bodies.BODIES[attractor].rotation_rate.to_value(u.rad / u.s)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     B: float = ballistic_coefficient.to_value(u.km**2 / u.kg)
     
@@ -236,9 +236,9 @@ def perturbing_acceleration_rsw(
     
     r: float = np.linalg.vector_norm(r_sc)
     
-    omega: float = sl_bodies.BODIES[attractor].omega.to_value(u.rad / u.s)
+    omega: float = sl_bodies.BODIES[attractor].rotation_rate.to_value(u.rad / u.s)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     B: float = ballistic_coefficient.to_value(u.km**2 / u.kg)
     
@@ -316,8 +316,8 @@ def circularization_time(
     ecc_0: u.Quantity = eccentricity.to(u.one)
     B: u.Quantity = ballistic_coefficient.to(u.km**2 / u.kg)
     
-    mu: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu
-    R_E: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
+    mu: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant
+    R_E: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
     
     r_p: u.Quantity = sma_0 * (1 - ecc_0)
     
@@ -371,8 +371,8 @@ def orbit_lifetime(
     sma_0: u.Quantity = semimajor_axis.to(u.km)
     B: u.Quantity = ballistic_coefficient.to(u.km**2 / u.kg)
     
-    mu: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu
-    R_E: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
+    mu: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant
+    R_E: u.Quantity = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
     
     atmosphere = sl_atmosphere.Atmosphere()
     

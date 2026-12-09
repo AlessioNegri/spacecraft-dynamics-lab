@@ -88,12 +88,12 @@ def perturbing_acceleration_gef(
     z: float = r_sc[2]
     r: float = np.linalg.vector_norm(r_sc)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     # * J_2 = - C_2_0 from GravitationalMultipoles
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one)
     
     # TODO: add J3 effect from curtis PROBLEMS 12.8
     
@@ -185,11 +185,11 @@ def perturbing_acceleration_rsw(
     
     r: float = np.linalg.vector_norm(r_sc)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one)
     
     factor: float = - 3 / 2 * J_2 * mu * R_E**2 / r**4
     

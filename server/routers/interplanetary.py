@@ -83,9 +83,9 @@ async def post_run(data: schema.OptimalTransferInModelInfo) -> fastapi.responses
     
     arrival_timestamp: time.Time = time.Time(data.arrivalDate, scale='utc')
     
-    departure_parking_orbit_radius: u.Quantity = bd.BODIES[bd.Attractor(data.departureBody)].R_E + data.departureHeight * u.km
+    departure_parking_orbit_radius: u.Quantity = bd.BODIES[bd.Attractor(data.departureBody)].equatorial_radius + data.departureHeight * u.km
     
-    arrival_periapse_radius: u.Quantity = bd.BODIES[bd.Attractor(data.arrivalBody)].R_E + data.arrivalPeriapsisHeight * u.km
+    arrival_periapse_radius: u.Quantity = bd.BODIES[bd.Attractor(data.arrivalBody)].equatorial_radius + data.arrivalPeriapsisHeight * u.km
     
     if data.flybyDate != "" and data.flybyBody != "":
         
@@ -201,11 +201,11 @@ async def put_transfer(data: schema.TransferInModelInfo) -> fastapi.responses.JS
 
     arrival_planet: bd.Attractor = bd.Attractor(data.arrivalPlanet.lower())
     
-    departure_planet_radius: u.Quantity = bd.BODIES[bd.Attractor(data.departurePlanet)].R_E
+    departure_planet_radius: u.Quantity = bd.BODIES[bd.Attractor(data.departurePlanet)].equatorial_radius
     
     departure_parking_orbit_radius: u.Quantity = departure_planet_radius + data.departureParkingOrbitHeight * u.km
     
-    arrival_planet_radius: u.Quantity = bd.BODIES[bd.Attractor(data.arrivalPlanet)].R_E
+    arrival_planet_radius: u.Quantity = bd.BODIES[bd.Attractor(data.arrivalPlanet)].equatorial_radius
     
     arrival_parking_orbit_radius: u.Quantity = arrival_planet_radius + data.arrivalParkingOrbitHeight * u.km
 
@@ -264,7 +264,7 @@ async def put_non_hohmann_transfer(data: schema.NonHohmannTransferInModelInfo) -
 
     arrival_planet: bd.Attractor = bd.Attractor(data.arrivalPlanet.lower())
     
-    mu_sun: float = bd.BODIES[bd.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = bd.BODIES[bd.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     R_1: float = bd.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     

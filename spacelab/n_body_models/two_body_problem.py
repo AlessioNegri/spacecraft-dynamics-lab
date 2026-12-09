@@ -58,7 +58,7 @@ class Orbit:
         
         self.ready: bool = False
         
-        self.attractor: sl_bodies.Body = sl_bodies.get_body(sl_bodies.Attractor.EARTH)
+        self.attractor: sl_bodies.Body = sl_bodies.BODIES[sl_bodies.Attractor.EARTH]
         
         self.position: np.ndarray = np.zeros(3)
         
@@ -484,7 +484,7 @@ class Orbit:
         
         x, y, z, v_x, v_y, v_z = X
         
-        mu: float = self.attractor.mu.to_value(u.km**3 / u.s**2)
+        mu: float = self.attractor.gravitational_constant.to_value(u.km**3 / u.s**2)
         
         # ? Radial distance
         
@@ -592,9 +592,9 @@ class Orbit:
         
         # ? Data
         
-        mu: float = self.attractor.mu.to_value(u.km**3 / u.s**2)
+        mu: float = self.attractor.gravitational_constant.to_value(u.km**3 / u.s**2)
         
-        g_0: float = self.attractor.g_0.to_value(u.km / u.s**2)
+        g_0: float = self.attractor.standard_gravity.to_value(u.km / u.s**2)
         
         T: float = thrust
         

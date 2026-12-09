@@ -365,9 +365,9 @@ def gravity_assist_maneuver(v_inf_1: np.ndarray, v_inf_2: np.ndarray, flyby_body
     
     # >>> 1. Choose flyby body parameters
     
-    mu: float = BODIES[Attractor(flyby_body)].mu.to_value(units.km**3 / units.s**2)
+    mu: float = BODIES[Attractor(flyby_body)].gravitational_constant.to_value(units.km**3 / units.s**2)
     
-    R_E: float = BODIES[Attractor(flyby_body)].R_E.to_value(units.km)
+    R_E: float = BODIES[Attractor(flyby_body)].equatorial_radius.to_value(units.km)
     
     # >>> 2. Calculate total deviation angle
     

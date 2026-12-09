@@ -132,7 +132,7 @@ def hohmann_transfer( # NOSONAR python:S3776
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 0. Pericenter/Apocenter radii
     
@@ -481,7 +481,7 @@ def phasing_maneuver(
 
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Chaser Orbit period and velocity at pericenter
     
@@ -622,7 +622,7 @@ def non_hohmann_transfer(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Orbit 1 (Starting Orbit)
     
@@ -844,7 +844,7 @@ def apse_line_rotation_from_eta(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     eta: float = apse_line_rotation_angle.to_value(u.rad)
     
@@ -1013,7 +1013,7 @@ def apse_line_rotation_from_true_anomaly(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Orbit 1
     
@@ -1155,7 +1155,7 @@ def chase_maneuver(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Parameters of the chaser and target orbits
     
@@ -1321,7 +1321,7 @@ def plane_change_maneuver_from_dihedral_angle(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     dihedral_angle: float = dihedral_angle.to_value(u.rad)
     
@@ -1428,7 +1428,7 @@ def plane_change_maneuver_from_raan_and_inclination(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     inc_1: float = orbital_elements_1.inclination.to_value(u.rad)
     inc_2: float = orbital_elements_2.inclination.to_value(u.rad)
@@ -1722,7 +1722,7 @@ def circular_hohmann_transfer( # NOSONAR python:S3776
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 0. Orbit radii
     
@@ -2149,7 +2149,7 @@ def lambert(
     r_1: np.ndarray = departure_position.to_value(u.km)
     r_2: np.ndarray = arrival_position.to_value(u.km)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     dt: float = delta_time.to_value(u.s)
     
@@ -2287,7 +2287,7 @@ def super_synchronous_transfer(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     inc_leo: float = leo_inclination.to_value(u.rad)
     inc_geo: float = geo_inclination.to_value(u.rad)

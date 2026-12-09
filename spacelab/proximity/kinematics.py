@@ -82,7 +82,7 @@ def local_vertical_local_horizontal_kinematics(
     r_chaser, v_chaser = sl_representation.keplerian_to_cartesian(
         attractor=attractor, orbital_elements=orbital_elements_chaser)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     r_target: np.ndarray = r_target.to_value(u.km)
     r_chaser: np.ndarray = r_chaser.to_value(u.km)

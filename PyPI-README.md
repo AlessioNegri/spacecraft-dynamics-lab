@@ -315,6 +315,39 @@ orbit.choose_perturbations(
 )
 ```
 
+## Core Root Modules
+
+SpaceLab exposes shared reference data and constants directly at the package root:
+
+- `spacelab.bodies`: registered celestial bodies and their physical and orbital properties
+- `spacelab.ephemerides`: J2000 planetary orbital elements and centennial secular rates
+- `spacelab.enums`: attractors and maneuver, transfer, frame, atmosphere, angle, and libration enumerations
+- `spacelab.physical_constants`: unit-aware constants for gravity, light speed, solar radiation, and atmospheric calculations
+
+For example, inspect Earth data and the universal gravitational constant:
+
+```python
+from spacelab.bodies import BODIES
+from spacelab.enums import Attractor
+from spacelab.physical_constants import universal_gravitational_constant
+
+earth = BODIES[Attractor.EARTH]
+print(earth.name)
+print(earth.equatorial_radius)
+print(universal_gravitational_constant)
+```
+
+Planetary ephemerides can also be accessed from the J2000 reference registry:
+
+```python
+from spacelab.ephemerides import EPHEMERIDES
+from spacelab.enums import Attractor
+
+mars_elements, mars_rates = EPHEMERIDES[Attractor.MARS]
+print(mars_elements.semi_major_axis)
+print(mars_rates.mean_longitude)
+```
+
 ## Installation
 
 ```bash

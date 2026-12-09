@@ -109,7 +109,7 @@ def test_constant_tangential_thrust_transfer_5():
     m_dot: u.Quantity = (2000 * u.kg) / c * (1e-3 * u.m / u.s**2)
     
     rocket_motor = sl_rocket_motor.RocketMotor(
-        specific_impulse=c /sl_bodies.BODIES[sl_bodies.Attractor.EARTH].g_0,
+        specific_impulse=c /sl_bodies.BODIES[sl_bodies.Attractor.EARTH].standard_gravity,
         thrust=m_dot * c,
         spacecraft_mass=2000 * u.kg
     )

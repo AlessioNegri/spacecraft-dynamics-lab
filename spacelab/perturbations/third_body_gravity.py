@@ -110,7 +110,7 @@ def perturbing_acceleration_rsw(
         
         r_body = r_moon.to_value(u.km)
         
-        mu_body = sl_bodies.BODIES[sl_bodies.Attractor.MOON].mu.to_value(u.km**3 / u.s**2)
+        mu_body = sl_bodies.BODIES[sl_bodies.Attractor.MOON].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     elif attractor == sl_bodies.Attractor.SUN:
     
@@ -122,7 +122,7 @@ def perturbing_acceleration_rsw(
         
         r_body = r_sun.to_value(u.km)
         
-        mu_body = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+        mu_body = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     else:
         

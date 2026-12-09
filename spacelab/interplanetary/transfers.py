@@ -93,7 +93,7 @@ def optimal_transfer(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if departure_parking_orbit_radius <= sl_bodies.BODIES[departure_planet].R_E:
+    if departure_parking_orbit_radius <= sl_bodies.BODIES[departure_planet].equatorial_radius:
         
         sl_logger.logger.warning("'departure_parking_orbit_radius' must be greater than planetary radius")
         
@@ -105,7 +105,7 @@ def optimal_transfer(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if arrival_periapsis_radius < sl_bodies.BODIES[arrival_planet].R_E:
+    if arrival_periapsis_radius < sl_bodies.BODIES[arrival_planet].equatorial_radius:
         
         sl_logger.logger.warning("'arrival_periapsis_radius' must be greater or equal than planetary radius")
         
@@ -133,9 +133,9 @@ def optimal_transfer(
     
     r_p_arrival: float = arrival_periapsis_radius.to_value(u.km)
     
-    mu_departure: float = sl_bodies.BODIES[departure_planet].mu.to_value(u.km**3 / u.s**2)
+    mu_departure: float = sl_bodies.BODIES[departure_planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    mu_arrival: float = sl_bodies.BODIES[arrival_planet].mu.to_value(u.km**3 / u.s**2)
+    mu_arrival: float = sl_bodies.BODIES[arrival_planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Planetary ephemeris
     
@@ -252,7 +252,7 @@ def non_hohmann_transfer(
     
     # >>> Algorithm
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     R_1: float = sl_bodies.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     

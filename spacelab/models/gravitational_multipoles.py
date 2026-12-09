@@ -153,7 +153,7 @@ class GravitationalMultipoles(sl_singleton.Singleton):
         
         # * Check
         
-        r_e: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
+        r_e: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
         
         if sma < r_e:
             

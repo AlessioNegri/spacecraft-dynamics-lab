@@ -13,9 +13,9 @@ def test_optimal_transfer():
         arrival_planet=sl_bodies.Attractor.MARS,
         departure_timestamp=time.Time('1996-11-07T00:00:00', format='isot', scale='utc'),
         arrival_timestamp=time.Time('1997-09-12T00:00:00', format='isot', scale='utc'),
-        departure_parking_orbit_radius=(sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E + 180 * u.km),
+        departure_parking_orbit_radius=(sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius + 180 * u.km),
         arrival_orbit_period=48 * u.hour,
-        arrival_periapsis_radius=(sl_bodies.BODIES[sl_bodies.Attractor.MARS].R_E + 300 * u.km))
+        arrival_periapsis_radius=(sl_bodies.BODIES[sl_bodies.Attractor.MARS].equatorial_radius + 300 * u.km))
         
     assert np.isclose(result[0].to_value(u.km / u.s), 3.674, atol=1e-3)
     assert np.isclose(result[1].to_value(u.km / u.s), 0.9400, atol=1e-4)
@@ -35,7 +35,7 @@ def test_optimal_transfer_rejects_nonpositive_arrival_period():
 
 
 def test_optimal_transfer_rejects_undersized_departure_orbit():
-    earth_radius = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
+    earth_radius = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
     result = sl_transfers.optimal_transfer(
         departure_planet=sl_bodies.Attractor.EARTH,
         arrival_planet=sl_bodies.Attractor.MARS,

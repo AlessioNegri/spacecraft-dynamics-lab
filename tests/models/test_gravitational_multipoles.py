@@ -33,7 +33,7 @@ def test_calc_reduced_harmonic_coefficients(multipoles: gm.GravitationalMultipol
 
     sma: u.Quantity = 7000 * u.km
     ecc: u.Quantity = 0.1 * u.one
-    r_e: float = bd.BODIES[bd.Attractor.EARTH].R_E.to_value(u.km)
+    r_e: float = bd.BODIES[bd.Attractor.EARTH].equatorial_radius.to_value(u.km)
     p: float = sma.to_value(u.km) * (1 - ecc.value**2)
 
     assert multipoles.calc_earth_reduced_harmonic_coefficients(sma, ecc)

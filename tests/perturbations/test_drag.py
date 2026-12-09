@@ -48,8 +48,8 @@ def test_drag_decay():
     apoapsis_altitude: u.Quantity = 35_907 * u.km
     ballistic_coefficient: u.Quantity = 0.015 * u.m**2 / u.kg
     
-    r_p: u.Quantity = periapsis_altitude + sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
-    r_a: u.Quantity = apoapsis_altitude + sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
+    r_p: u.Quantity = periapsis_altitude + sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
+    r_a: u.Quantity = apoapsis_altitude + sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
     
     t_c: u.Quantity = sl_drag.circularization_time(
         semimajor_axis=(r_p + r_a) / 2,

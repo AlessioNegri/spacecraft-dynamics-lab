@@ -95,7 +95,7 @@ def test_lagrange_coefficients_match_universal_variable_formulation():
     r_0 = np.array([7000, -12124, 0]) * u.km
     v_0 = np.array([2.6679, 4.6210, 0]) * u.km / u.s
     dt = time.TimeDelta(1 * u.hour)
-    mu = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu
+    mu = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant
 
     r_0_m = np.linalg.norm(r_0)
     v_0_m = np.linalg.norm(v_0)

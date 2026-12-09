@@ -78,9 +78,9 @@ def geocentric_equatorial_position_vector(
     
     # >>> Algorithm
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
-    f: float = sl_bodies.BODIES[attractor].f.to_value(u.one) if sl_bodies.BODIES[attractor].f != None else 0 # * Flattening
+    f: float = sl_bodies.BODIES[attractor].flattening.to_value(u.one) if sl_bodies.BODIES[attractor].flattening != None else 0 # * Flattening
     
     theta: float = local_sidereal_time.to_value(u.rad)
     

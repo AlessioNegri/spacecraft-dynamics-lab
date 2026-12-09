@@ -64,7 +64,7 @@ def test_burn_time_rejects_invalid_inputs(rocket_motor: RocketMotor):
 
 def test_calc_effective_exhaust_velocity(rocket_motor: RocketMotor):
     
-    gravity: float = BODIES[Attractor.EARTH].g_0.to_value(u.m / u.s**2)
+    gravity: float = BODIES[Attractor.EARTH].standard_gravity.to_value(u.m / u.s**2)
     expected_velocity: float = rocket_motor.specific_impulse.to_value(u.s) * gravity
 
     exhaust_velocity: u.Quantity = rocket_motor.calc_effective_exhaust_velocity()

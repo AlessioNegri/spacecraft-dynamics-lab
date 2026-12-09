@@ -169,7 +169,7 @@ async def put_frozen_orbit_type_2() -> fastapi.responses.JSONResponse:
         fastapi.responses.JSONResponse: JSON response
     """
     
-    R_E: float = bodies.BODIES[bodies.Attractor.EARTH].R_E.to_value(u.km)
+    R_E: float = bodies.BODIES[bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
 
     inclinations: np.ndarray = np.linspace(0, 180, 181)
     semimajor_axes: np.ndarray = np.linspace(R_E, 3 * R_E, 80)
@@ -217,7 +217,7 @@ async def put_frozen_sun_synchronous_orbit() -> fastapi.responses.JSONResponse:
             fastapi.responses.JSONResponse: JSON response
     """
 
-    R_E: float = bodies.BODIES[bodies.Attractor.EARTH].R_E.to_value(u.km)
+    R_E: float = bodies.BODIES[bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     semimajor_axes: np.ndarray = np.linspace(R_E, 1.6 * R_E, 80)
     
@@ -251,7 +251,7 @@ async def put_commensurate_orbits() -> fastapi.responses.JSONResponse:
         fastapi.responses.JSONResponse: JSON response
     """
 
-    R_E: float = bodies.BODIES[bodies.Attractor.EARTH].R_E.to_value(u.km)
+    R_E: float = bodies.BODIES[bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     rc_k_values: dict = {
         1: [13, 14],

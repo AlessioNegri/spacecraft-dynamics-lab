@@ -71,7 +71,7 @@ def test_clohessy_wiltshire_equations_2():
 def test_two_impulsive_rendezvous_maneuver_1():
     """:cite:`curtis` EXAMPLE 7.4"""
     
-    radius: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km)
+    radius: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km)
     
     oe_target = sl_orbital_elements.OrbitalElements(
         inclination=40 * u.deg,
@@ -104,7 +104,7 @@ def test_two_impulsive_rendezvous_maneuver_2():
     
     attractor = sl_bodies.Attractor.EARTH
     
-    radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     oe_target = sl_orbital_elements.OrbitalElements()
     
@@ -113,7 +113,7 @@ def test_two_impulsive_rendezvous_maneuver_2():
     
     r_target, v_target = sl_representation.keplerian_to_cartesian(attractor=attractor, orbital_elements=oe_target)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     y_dot: float = np.sqrt(mu / (radius + 320)) - np.sqrt(mu / (radius + 300))
     
@@ -139,7 +139,7 @@ def test_two_impulsive_rendezvous_maneuver_3():
     
     attractor = sl_bodies.Attractor.EARTH
     
-    radius: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    radius: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     oe_target = sl_orbital_elements.OrbitalElements()
     

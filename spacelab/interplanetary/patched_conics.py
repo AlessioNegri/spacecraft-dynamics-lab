@@ -118,7 +118,7 @@ def departure(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if periapsis_radius <= sl_bodies.BODIES[departure_planet].R_E:
+    if periapsis_radius <= sl_bodies.BODIES[departure_planet].equatorial_radius:
         
         sl_logger.logger.warning("'periapsis_radius' must be greater than planetary radius")
         
@@ -126,9 +126,9 @@ def departure(
     
     # >>> Algorithm
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    mu_1: float = sl_bodies.BODIES[departure_planet].mu.to_value(u.km**3 / u.s**2)
+    mu_1: float = sl_bodies.BODIES[departure_planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     R_1: float = sl_bodies.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     
@@ -272,15 +272,15 @@ def rendezvous_with_optimal_periapsis_radius(
     
     # >>> Algorithm
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    mu_2: float = sl_bodies.BODIES[arrival_planet].mu.to_value(u.km**3 / u.s**2)
+    mu_2: float = sl_bodies.BODIES[arrival_planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     R_1: float = sl_bodies.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     
     R_2: float = sl_bodies.BODIES[arrival_planet].semi_major_axis.to_value(u.km)
     
-    R_E_2: float = sl_bodies.BODIES[arrival_planet].R_E.to_value(u.km)
+    R_E_2: float = sl_bodies.BODIES[arrival_planet].equatorial_radius.to_value(u.km)
     
     T: float = orbit_period.to_value(u.s)
     
@@ -425,7 +425,7 @@ def flyby(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if periapsis_radius <= sl_bodies.BODIES[arrival_planet].R_E:
+    if periapsis_radius <= sl_bodies.BODIES[arrival_planet].equatorial_radius:
         
         sl_logger.logger.warning("'periapsis_radius' must be greater than planetary radius")
         
@@ -445,9 +445,9 @@ def flyby(
     
     # >>> Algorithm
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    mu_2: float = sl_bodies.BODIES[arrival_planet].mu.to_value(u.km**3 / u.s**2)
+    mu_2: float = sl_bodies.BODIES[arrival_planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     R_1: float = sl_bodies.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     
@@ -611,7 +611,7 @@ def rendezvous_with_circular_orbit(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if radius <= sl_bodies.BODIES[arrival_planet].R_E:
+    if radius <= sl_bodies.BODIES[arrival_planet].equatorial_radius:
         
         sl_logger.logger.warning("'radius' must be greater than planetary radius")
         
@@ -619,9 +619,9 @@ def rendezvous_with_circular_orbit(
     
     # >>> Algorithm
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
-    mu_2: float = sl_bodies.BODIES[arrival_planet].mu.to_value(u.km**3 / u.s**2)
+    mu_2: float = sl_bodies.BODIES[arrival_planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     R_1: float = sl_bodies.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     
@@ -736,7 +736,7 @@ def rendezvous_with_entry_interface(
     
     if err_msg: sl_logger.logger.warning(err_msg); return None
     
-    if radius <= sl_bodies.BODIES[planet].R_E:
+    if radius <= sl_bodies.BODIES[planet].equatorial_radius:
         
         sl_logger.logger.warning("'radius' must be greater than planetary radius")
         
@@ -756,7 +756,7 @@ def rendezvous_with_entry_interface(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[planet].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     r_ei: float = radius.to_value(u.km) # * Entry Interface
     
@@ -861,7 +861,7 @@ def flyby_scheme(
     
     # >>> Algorithm
     
-    mu_p: float = sl_bodies.BODIES[planet].mu.to_value(u.km**3 / u.s**2)
+    mu_p: float = sl_bodies.BODIES[planet].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     r_p: np.ndarray = planet_position_vector.to_value(u.km)
     v_p: np.ndarray = planet_velocity_vector.to_value(u.km / u.s)

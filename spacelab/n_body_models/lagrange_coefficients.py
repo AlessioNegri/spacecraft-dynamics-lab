@@ -149,7 +149,7 @@ def propagate_of_angle( # NOSONAR python:S3776
     
     delta_theta: float = delta_true_anomaly.to_value(u.rad)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2) # ? Gravitational constant [km^3 / s^2]
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2) # ? Gravitational constant [km^3 / s^2]
     
     # ? 1. Magnitudes
     
@@ -389,7 +389,7 @@ def universal_kepler_solution(
     
     alpha: float = alpha.to_value(1 / u.km)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? Universal Kepler Equation
     
@@ -483,7 +483,7 @@ def lagrange_coefficients(
     
     chi: float = universal_anomaly.to_value(u.km**0.5)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     f: float = 1 - chi**2 / r_0 * C(alpha * chi**2)
     
@@ -551,7 +551,7 @@ def propagate_position_velocity(
     
     dt: float = delta_time.to_value(u.s)
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1.
     

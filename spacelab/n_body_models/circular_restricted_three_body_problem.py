@@ -129,9 +129,9 @@ class Orbit:
         
         # ? Global gravitational parameter
         
-        mass_1: u.Quantity = sl_bodies.BODIES[body_1].M
+        mass_1: u.Quantity = sl_bodies.BODIES[body_1].mass
         
-        mass_2: u.Quantity = sl_bodies.BODIES[body_2].M
+        mass_2: u.Quantity = sl_bodies.BODIES[body_2].mass
         
         mu: u.Quantity = sl_physical_constants.universal_gravitational_constant * (mass_1 + mass_2)
         

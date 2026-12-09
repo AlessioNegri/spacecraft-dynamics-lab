@@ -65,7 +65,7 @@ class RelativeMotion():
         
         self.ready: bool = False
         
-        self.attractor: sl_bodies.Body = sl_bodies.get_body(sl_bodies.Attractor.EARTH)
+        self.attractor: sl_bodies.Body = sl_bodies.BODIES[sl_bodies.Attractor.EARTH]
         
         self.position: np.ndarray = np.zeros(3)
         
@@ -386,7 +386,7 @@ class RelativeMotion():
         
         VR: float = np.dot(np.array([x, y, z]), np.array([v_x, v_y, v_z])) # * Target radial velocity
         
-        mu: float = self.attractor.mu.to_value(u.km**3 / u.s**2)
+        mu: float = self.attractor.gravitational_constant.to_value(u.km**3 / u.s**2)
         
         omega: float = h / R**2 # * Target angular velocity magnitude
         
@@ -518,7 +518,7 @@ class RelativeMotion():
         
         h: float = np.linalg.norm(np.cross(np.array([x, y, z]), np.array([v_x, v_y, v_z]))) # * Target specific angular momentum magnitude
         
-        mu: float = self.attractor.mu.to_value(u.km**3 / u.s**2)
+        mu: float = self.attractor.gravitational_constant.to_value(u.km**3 / u.s**2)
         
         n: float = h / R**2 # * Target angular velocity magnitude
         

@@ -120,7 +120,7 @@ class OrbitalElements:
             
             return self.semimajor_axis
         
-        self.semimajor_axis = self.specific_angular_momentum**2 / (BODIES[attractor].mu * (1 - self.eccentricity**2))
+        self.semimajor_axis = self.specific_angular_momentum**2 / (BODIES[attractor].gravitational_constant * (1 - self.eccentricity**2))
         
         return self.semimajor_axis
     
@@ -201,7 +201,7 @@ class OrbitalElements:
             r_p: u.Quantity = self.calc_periapsis_radius()
             r_a: u.Quantity = self.calc_apoapsis_radius()
             
-            mu: u.Quantity = BODIES[attractor].mu
+            mu: u.Quantity = BODIES[attractor].gravitational_constant
             
             self.specific_angular_momentum = np.sqrt(2 * mu) * np.sqrt(r_a * r_p / (r_a + r_p))
             
@@ -247,7 +247,7 @@ class OrbitalElements:
         a: u.Quantity = self.semimajor_axis
         e: u.Quantity = self.eccentricity
         
-        mu: u.Quantity = BODIES[attractor].mu
+        mu: u.Quantity = BODIES[attractor].gravitational_constant
         
         if a != 0 * u.km:
 
@@ -296,7 +296,7 @@ class OrbitalElements:
         a: u.Quantity = self.semimajor_axis
         e: u.Quantity = self.eccentricity
         
-        mu: u.Quantity = BODIES[attractor].mu
+        mu: u.Quantity = BODIES[attractor].gravitational_constant
         
         p: u.Quantity = (a * (1 - e**2)) if h == 0 else (h**2 / mu)
         
@@ -371,7 +371,7 @@ class OrbitalElements:
         
         if error_msg: logger.warning(error_msg); return None
         
-        mu: float = BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+        mu: float = BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
         
         # >>> Algorithm
         
@@ -424,7 +424,7 @@ class OrbitalElements:
         
         if error_msg: logger.warning(error_msg); return None
         
-        mu: float = BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+        mu: float = BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
         
         # >>> Algorithm
         
@@ -471,7 +471,7 @@ class OrbitalElements:
         
         if error_msg: logger.warning(error_msg); return None
         
-        mu: float = BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+        mu: float = BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
         
         # >>> Algorithm
         

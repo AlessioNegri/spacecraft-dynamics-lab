@@ -89,7 +89,7 @@ class RocketMotor:
         
         if error_msg: sl_logger.logger.warning(error_msg); return None
         
-        g_0: float = sl_bodies.BODIES[attractor].g_0.to_value(u.km / u.s**2)
+        g_0: float = sl_bodies.BODIES[attractor].standard_gravity.to_value(u.km / u.s**2)
         
         # * specific_impulse
         
@@ -152,7 +152,7 @@ class RocketMotor:
         
         if error_msg: sl_logger.logger.warning(error_msg); return None
         
-        g_0: float = sl_bodies.BODIES[attractor].g_0.to_value(u.m / u.s**2)
+        g_0: float = sl_bodies.BODIES[attractor].standard_gravity.to_value(u.m / u.s**2)
         
         # * specific_impulse
         
@@ -217,7 +217,7 @@ class RocketMotor:
         
         if error_msg: sl_logger.logger.warning(error_msg); return None
         
-        g_0: u.Quantity = sl_bodies.BODIES[attractor].g_0.to(u.m / u.s**2)
+        g_0: u.Quantity = sl_bodies.BODIES[attractor].standard_gravity.to(u.m / u.s**2)
         
         # >>> Algorithm
         

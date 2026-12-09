@@ -201,7 +201,7 @@ def validate_orbital_elements(orbital_elements: "OrbitalElements") -> str | None
         
         return "'eccentricity' must be positive"
     
-    # TODO: Check reanges
+    # TODO: Check ranges
     
     if not (-90 <= orbital_elements.inclination.to_value(u.deg) <= 180):
         

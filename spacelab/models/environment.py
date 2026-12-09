@@ -130,7 +130,7 @@ def earth_shadow(spacecraft_position: u.Quantity, sun_position: u.Quantity) -> t
     
     r_sun: np.ndarray = sun_position.to_value(u.km)
     
-    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km) # * Earth radius
+    R_E: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km) # * Earth radius
     
     # ? 1. Magnitudes
     
@@ -191,7 +191,7 @@ def earth_shadow_percentage(attractor: sl_bodies.Attractor, radius: u.Quantity) 
     
     # >>> Algorithm
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     
     r: float = radius.to_value(u.km)
     
@@ -285,7 +285,7 @@ def moon_position(timestamp: time.Time) -> ty.Optional[u.Quantity]:
     
     # ? 7. Earth-Moon distance
     
-    r_earth_moon: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E.to_value(u.km) / np.sin(HP.to_value(u.rad))
+    r_earth_moon: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius.to_value(u.km) / np.sin(HP.to_value(u.rad))
     
     # ? 8. Earth-Moon unit direction vector
     

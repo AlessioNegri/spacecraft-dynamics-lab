@@ -267,7 +267,7 @@ async def put_propagate_ground_track(data: schema.GroundTrackInModelInfo) -> fas
     
     attractor: bodies.Attractor = bodies.Attractor(data.attractor.lower())
     
-    R_E: u.Quantity = bodies.BODIES[attractor].R_E
+    R_E: u.Quantity = bodies.BODIES[attractor].equatorial_radius
     
     epoch: time.Time = time.Time(data.timestamp)
 
@@ -386,7 +386,7 @@ async def put_eclipse_duration(data: schema.EclipseDurationInModelInfo) -> fasta
 
     beta, eclipse, duration, hot_case = sl_representation.eclipse_duration(
         attractor=attractor,
-        circular_orbit_radius=bodies.BODIES[attractor].R_E + data.altitude * u.km,
+        circular_orbit_radius=bodies.BODIES[attractor].equatorial_radius + data.altitude * u.km,
         inclination=data.inclination * u.deg,
         right_ascension_ascending_node=data.rightAscensionAscendingNode * u.deg,
         right_ascension_sun=data.rightAscensionSun * u.deg

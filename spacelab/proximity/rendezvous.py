@@ -516,7 +516,7 @@ def launch_phase(
     
     # ? 2. Universal Time of launch / in-plane time / launch time
     
-    omega: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].omega.to_value(u.rad / u.s) # * Earth’s sidereal rotation rate
+    omega: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].rotation_rate.to_value(u.rad / u.s) # * Earth’s sidereal rotation rate
     
     theta: ty.Optional[u.Quantity] = sl_time.local_sidereal_time(timestamp=timestamp, longitude=lambda_ * u.rad)
     
@@ -649,7 +649,7 @@ def homing_phase(
     a_chaser: float = semimajor_axis_chaser.to_value(u.km)
     a_target: float = semimajor_axis_target.to_value(u.km)
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     v_target: float = np.sqrt(mu / a_target) # * Target orbit velocity
     
@@ -744,7 +744,7 @@ def closing_phase(
     a: float = semimajor_axis_target.to_value(u.km)
     v_0: float = initial_velocity.to_value(u.km / u.s)
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     n: float = np.sqrt(mu / a**3) # * Target orbit mean motion
     
@@ -837,7 +837,7 @@ def final_approach(
     a: float = semimajor_axis_target.to_value(u.km)
     t: float = time.to_value(u.s)
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     n: float = np.sqrt(mu / a**3) # * Target orbit mean motion
     

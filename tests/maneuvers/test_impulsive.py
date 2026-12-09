@@ -201,7 +201,7 @@ def test_phasing_maneuver_1():
 def test_phasing_maneuver_2():
     """:cite:`curtis` EXAMPLE 6.5"""
     
-    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     r: u.Quantity = 42164 * u.km
     

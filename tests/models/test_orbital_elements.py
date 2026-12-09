@@ -20,7 +20,7 @@ def test_calculates_semimajor_axis_from_specific_angular_momentum():
     
     semimajor_axis: u.Quantity = 7000 * u.km
     eccentricity: u.Quantity = 0.1 * u.one
-    mu: u.Quantity = BODIES[Attractor.EARTH].mu
+    mu: u.Quantity = BODIES[Attractor.EARTH].gravitational_constant
     angular_momentum: u.Quantity = np.sqrt(mu * semimajor_axis * (1 - eccentricity**2))
     
     elements = OrbitalElements(specific_angular_momentum=angular_momentum, eccentricity=eccentricity)
@@ -33,7 +33,7 @@ def test_calculates_semimajor_axis_from_specific_angular_momentum():
 
 def test_calculates_specific_angular_momentum_for_elliptic_orbit(orbital_elements):
     
-    mu: u.Quantity = BODIES[Attractor.EARTH].mu
+    mu: u.Quantity = BODIES[Attractor.EARTH].gravitational_constant
     expected: u.Quantity = np.sqrt(mu * orbital_elements.semimajor_axis * (1 - orbital_elements.eccentricity**2))
 
     result: u.Quantity = orbital_elements.calc_specific_angular_momentum()
@@ -51,7 +51,7 @@ def test_specific_angular_momentum_is_zero_for_non_elliptic_orbit():
 
 def test_calculates_orbital_period_from_semimajor_axis(orbital_elements):
     
-    mu: u.Quantity = BODIES[Attractor.EARTH].mu
+    mu: u.Quantity = BODIES[Attractor.EARTH].gravitational_constant
     expected_period: u.Quantity = 2 * np.pi * np.sqrt(orbital_elements.semimajor_axis**3 / mu)
 
     result: u.Quantity = orbital_elements.calc_orbital_period()
@@ -61,7 +61,7 @@ def test_calculates_orbital_period_from_semimajor_axis(orbital_elements):
 
 def test_calculates_angular_momentum_when_period_is_requested(orbital_elements):
     
-    mu: u.Quantity = BODIES[Attractor.EARTH].mu
+    mu: u.Quantity = BODIES[Attractor.EARTH].gravitational_constant
     expected_angular_momentum: u.Quantity = np.sqrt(
         mu * orbital_elements.semimajor_axis * (1 - orbital_elements.eccentricity**2)
     )
@@ -83,7 +83,7 @@ def test_orbital_period_is_zero_without_orbit_size_or_momentum():
 @pytest.mark.parametrize("use_angular_momentum", [False, True])
 def test_calculates_semilatus_rectum(orbital_elements, use_angular_momentum):
     
-    mu: u.Quantity = BODIES[Attractor.EARTH].mu
+    mu: u.Quantity = BODIES[Attractor.EARTH].gravitational_constant
     expected: u.Quantity = orbital_elements.semimajor_axis * (1 - orbital_elements.eccentricity**2)
     
     if use_angular_momentum:
@@ -120,7 +120,7 @@ def test_calculates_velocity_from_orbital_elements(orbital_elements):
     
     orbital_elements.true_anomaly = 45 * u.deg
     
-    mu: u.Quantity = BODIES[Attractor.EARTH].mu
+    mu: u.Quantity = BODIES[Attractor.EARTH].gravitational_constant
     semimajor_axis: u.Quantity = orbital_elements.semimajor_axis
     eccentricity: u.Quantity = orbital_elements.eccentricity
     radius: u.Quantity = semimajor_axis * (1 - eccentricity**2) / (

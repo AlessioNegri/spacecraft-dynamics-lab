@@ -27,7 +27,7 @@ def test_earth_shadow():
     assert condition == 0
 
 def test_earth_shadow_percentage_boundaries():
-    earth_radius = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].R_E
+    earth_radius = sl_bodies.BODIES[sl_bodies.Attractor.EARTH].equatorial_radius
 
     at_radius = sl_environment.earth_shadow_percentage(
         attractor=sl_bodies.Attractor.EARTH,

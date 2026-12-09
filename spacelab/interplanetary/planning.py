@@ -19,6 +19,7 @@ import numpy as np
 import typing as ty
 
 import spacelab.bodies as sl_bodies
+import spacelab.ephemerides as sl_ephemerides
 import spacelab.models.orbital_elements as sl_orbital_elements
 import spacelab.orbit.position as sl_position
 import spacelab.orbit.representation as sl_representation
@@ -72,9 +73,9 @@ def synodic_period(
     
     # >>> Algorithm
     
-    departure_period: float = sl_bodies.BODIES[departure_planet].T_S.to_value(u.s)
+    departure_period: float = sl_bodies.BODIES[departure_planet].sidereal_orbital_period.to_value(u.s)
     
-    arrival_period: float = sl_bodies.BODIES[arrival_planet].T_S.to_value(u.s)
+    arrival_period: float = sl_bodies.BODIES[arrival_planet].sidereal_orbital_period.to_value(u.s)
     
     # ? 1. Mean motions
     
@@ -135,17 +136,17 @@ def wait_time(
     
     # >>> Algorithm
     
-    T_1: float = sl_bodies.BODIES[departure_planet].T_S.to_value(u.s)
+    T_1: float = sl_bodies.BODIES[departure_planet].sidereal_orbital_period.to_value(u.s)
     
     R_1: float = sl_bodies.BODIES[departure_planet].semi_major_axis.to_value(u.km)
     
     R_2: float = sl_bodies.BODIES[arrival_planet].semi_major_axis.to_value(u.km)
     
-    departure_period: float = sl_bodies.BODIES[departure_planet].T_S.to_value(u.s)
+    departure_period: float = sl_bodies.BODIES[departure_planet].sidereal_orbital_period.to_value(u.s)
     
-    arrival_period: float = sl_bodies.BODIES[arrival_planet].T_S.to_value(u.s)
+    arrival_period: float = sl_bodies.BODIES[arrival_planet].sidereal_orbital_period.to_value(u.s)
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Time Of Flight on transfer ellipse of Hohmann transfer between circular orbits
     
@@ -263,9 +264,9 @@ def sphere_of_influence(
     
     R: float = sl_bodies.BODIES[body].semi_major_axis.to_value(u.km)
     
-    m_body: float = sl_bodies.BODIES[body].M.to_value(u.kg)
+    m_body: float = sl_bodies.BODIES[body].mass.to_value(u.kg)
     
-    m_main_attractor: float = sl_bodies.BODIES[main_attractor].M.to_value(u.kg)
+    m_main_attractor: float = sl_bodies.BODIES[main_attractor].mass.to_value(u.kg)
     
     if approximation:
         
@@ -322,7 +323,7 @@ def ephemeris(planet: sl_bodies.Attractor, timestamp: time.Time) -> ty.Optional[
     
     # >>> Algorithm
     
-    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].mu.to_value(u.km**3 / u.s**2)
+    mu_sun: float = sl_bodies.BODIES[sl_bodies.Attractor.SUN].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Julian day number
     
@@ -332,11 +333,11 @@ def ephemeris(planet: sl_bodies.Attractor, timestamp: time.Time) -> ty.Optional[
     
     # ? 2. Number of Julian centuries between J2000 and the given timestamp
     
-    T_0: u.Quantity = (JD - sl_time.J2000) / 36_525 * sl_bodies.julian_century
+    T_0: u.Quantity = (JD - sl_time.J2000) / 36_525 * sl_ephemerides.julian_century
     
     # ? 3. Orbital elements
     
-    poe, dpoe_dt = sl_bodies.get_ephemeris(attractor=planet)
+    poe, dpoe_dt = sl_ephemerides.EPHEMERIDES[planet]
     
     semi_major_axis: u.Quantity = (poe.semi_major_axis + dpoe_dt.semi_major_axis * T_0)
     

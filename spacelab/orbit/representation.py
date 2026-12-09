@@ -197,7 +197,7 @@ def cartesian_to_keplerian( # NOSONAR python:S3776
     
     r: np.ndarray = position.to_value(u.km)
     v: np.ndarray = velocity.to_value(u.km / u.s)
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     # ? 1. Distance
     
@@ -479,7 +479,7 @@ def keplerian_to_cartesian(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     ecc: float = orbital_elements.eccentricity.to_value()
     ta: float = orbital_elements.true_anomaly.to_value(u.rad)
     p: float = orbital_elements.calc_semilatus_rectum(attractor=attractor).to_value(u.km)
@@ -559,9 +559,9 @@ def planet_oblateness_effect(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
-    J_2: float = sl_bodies.BODIES[attractor].J2.to_value(u.one) if sl_bodies.BODIES[attractor].J2 is not None else 0
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
+    J_2: float = sl_bodies.BODIES[attractor].zonal_harmonic_2.to_value(u.one) if sl_bodies.BODIES[attractor].zonal_harmonic_2 is not None else 0
     
     sma: float = orbital_elements.semimajor_axis.to_value(u.km)
     ecc: float = orbital_elements.eccentricity.to_value(u.one)
@@ -630,7 +630,7 @@ def ground_track_propagation(
     
     # >>> Algorithm
     
-    omega: u.Quantity = sl_bodies.BODIES[attractor].omega.to(u.deg / u.s)
+    omega: u.Quantity = sl_bodies.BODIES[attractor].rotation_rate.to(u.deg / u.s)
     ecc: float = orbital_elements.eccentricity.to_value()
     
     if ecc >= 1.0:
@@ -993,7 +993,7 @@ def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> t
     
     # >>> Algorithm
     
-    R_E: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    R_E: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     h: float = altitude.to_value(u.km)
     
     if h <= 0:
@@ -1356,8 +1356,8 @@ def eclipse_duration(
     
     # >>> Algorithm
     
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
-    R: float = sl_bodies.BODIES[attractor].R_E.to_value(u.km)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
+    R: float = sl_bodies.BODIES[attractor].equatorial_radius.to_value(u.km)
     r: float = circular_orbit_radius.to_value(u.km)
     inc: float = inclination.to_value(u.rad)
     raan: float = right_ascension_ascending_node.to_value(u.rad)

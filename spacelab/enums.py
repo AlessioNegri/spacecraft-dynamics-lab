@@ -4,6 +4,21 @@ Container for enums used in spacelab library
 
 import enum
 
+class Attractor(enum.Enum):
+    """List of attractors"""
+    
+    SUN         = "sun"
+    MERCURY     = "mercury"
+    VENUS       = "venus"
+    EARTH       = "earth"
+    MOON        = "moon"
+    MARS        = "mars"
+    JUPITER     = "jupiter"
+    SATURN      = "saturn"
+    URANUS      = "uranus"
+    NEPTUNE     = "neptune"
+    PLUTO       = "pluto"
+
 class OrbitDirection(enum.IntEnum):
     """Orbit direction type"""
     

@@ -375,7 +375,7 @@ def parabolic_orbit_time(
     
     theta: float = true_anomaly.to_value(u.rad)
     h: float = specific_angular_momentum.to_value(u.km**2 / u.s)
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     D: float = np.tan(theta / 2) # ? Parabolic eccentric anomaly
     
@@ -452,7 +452,7 @@ def parabolic_orbit_true_anomaly(
     
     tof: float = time_of_flight.to_value(u.s)
     h: float = specific_angular_momentum.to_value(u.km**2 / u.s)
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     if tof <= 0: sl_logger.logger.warning(error_time_of_flight); return None
     
@@ -533,7 +533,7 @@ def hyperbolic_orbit_time(
     theta: float = true_anomaly.to_value(u.rad)
     h: float = specific_angular_momentum.to_value(u.km**2 / u.s)
     e: float = eccentricity.to_value(u.one)
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     if e <= 1: sl_logger.logger.warning("'e' must be greater than 1 for hyperbolic orbits"); return None
     
@@ -620,7 +620,7 @@ def hyperbolic_orbit_true_anomaly(
     tof: float = time_of_flight.to_value(u.s)
     h: float = specific_angular_momentum.to_value(u.km**2 / u.s)
     e: float = eccentricity.to_value()
-    mu: float = sl_bodies.BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
+    mu: float = sl_bodies.BODIES[attractor].gravitational_constant.to_value(u.km**3 / u.s**2)
     
     if tof <= 0: sl_logger.logger.warning(error_time_of_flight); return None
     if e <= 1: sl_logger.logger.warning("'e' must be greater than 1 for hyperbolic orbits"); return None

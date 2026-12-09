@@ -13,7 +13,7 @@ from spacelab.n_body_models.two_body_problem import Orbit
 def orbit():
 	epoch = time.Time("2025-01-01T00:00:00", format="isot", scale="utc")
 	radius = 7000 * u.km
-	orbital_speed = np.sqrt((BODIES[Attractor.EARTH].mu / radius).to_value(u.km**2 / u.s**2))
+	orbital_speed = np.sqrt((BODIES[Attractor.EARTH].gravitational_constant / radius).to_value(u.km**2 / u.s**2))
 	instance = Orbit()
 	instance.from_cartesian(
 		attractor=Attractor.EARTH,
@@ -135,7 +135,7 @@ def test_propagation_rejects_invalid_orbit_and_arguments(orbit):
 
 def test_equations_relative_motion_returns_central_gravity_acceleration(orbit):
 	state = np.array([7000, 0, 0, 0, 7.5, 0])
-	mu = BODIES[Attractor.EARTH].mu.to_value(u.km**3 / u.s**2)
+	mu = BODIES[Attractor.EARTH].gravitational_constant.to_value(u.km**3 / u.s**2)
 
 	derivative = orbit._equations_relative_motion(0, state)
 
@@ -158,8 +158,8 @@ def test_equations_with_thrust_include_acceleration_and_mass_flow(
 	state = np.array([7000, 0, 0, 0, 7.5, 0, 1000])
 	thrust = 1.0
 	specific_impulse = 300.0
-	gravity = orbit.attractor.g_0.to_value(u.km / u.s**2)
-	mu = orbit.attractor.mu.to_value(u.km**3 / u.s**2)
+	gravity = orbit.attractor.standard_gravity.to_value(u.km / u.s**2)
+	mu = orbit.attractor.gravitational_constant.to_value(u.km**3 / u.s**2)
 
 	derivative = orbit._equations_relative_motion_with_thrust(
 		t=0,
