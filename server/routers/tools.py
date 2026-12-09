@@ -346,9 +346,9 @@ async def put_propagate_ground_track(data: schema.GroundTrackInModelInfo) -> fas
         
         c_f_e, _, _, _ = sl_representation.horizon_footprint(attractor=bodies.Attractor.EARTH, altitude=np.linalg.norm(r) - R_E)
         
-        latitude: o3d.AngleHemisphere = sl_representation.latitude(inclination=oe.inclination, true_anomaly=ta_i)
+        latitude: sl_representation.AngleHemisphere = sl_representation.latitude(inclination=oe.inclination, true_anomaly=ta_i)
 
-        longitude: o3d.AngleHemisphere = sl_representation.longitude(
+        longitude: sl_representation.AngleHemisphere = sl_representation.longitude(
             orbital_elements=copy.deepcopy(oe), latitude=latitude, epoch=epoch, orbit_time=t_i)
         
         longitudes.append(longitude.to_signed_angle().to_value(u.deg))

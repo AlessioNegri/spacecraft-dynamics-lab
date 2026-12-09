@@ -10,7 +10,7 @@ import spacelab.models.orbit_parameters as sl_orbit_parameters
 def cartesian_to_orbit_parameters(
     attractor: sl_bodies.Attractor,
     position: u.Quantity,
-    velocity: u.Quantity) -> sl_orbit_parameters.OrbitParameters:
+    velocity: u.Quantity) -> ty.Optional[sl_orbit_parameters.OrbitParameters]:
     """
     Converts the given cartesian parameters (position and velocity vector) in orbit ones.
 
@@ -21,7 +21,7 @@ def cartesian_to_orbit_parameters(
     :param velocity: Velocity vector
     :type velocity: u.Quantity
     :return: Orbit parameters
-    :rtype: sl_orbit_parameters.OrbitParameters
+    :rtype: ty.Optional[sl_orbit_parameters.OrbitParameters]
     
     📖 **References**
     
@@ -59,19 +59,19 @@ def cartesian_to_orbit_parameters(
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return parameters
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * position
     
     err_msg = sl_validator.validate_quantity_vector("position", position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return parameters
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * velocity
     
     err_msg = sl_validator.validate_quantity_vector("velocity", velocity, u.km / u.s, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return parameters
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     

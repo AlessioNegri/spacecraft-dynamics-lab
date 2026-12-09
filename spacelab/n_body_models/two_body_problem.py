@@ -252,11 +252,11 @@ class Orbit:
         :rtype: sl_results.Result
         """
         
+        result = sl_results.Result(success=False)
+        
         # >>> Validation
         
         # * delta
-        
-        result = sl_results.Result(success=False)
         
         err_msg: str | None = sl_validator.validate_time_delta("delta", delta)
         

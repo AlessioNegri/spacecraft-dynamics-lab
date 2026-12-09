@@ -89,7 +89,7 @@ class OrbitalElements:
     argument_of_periapsis               : u.Quantity = 0 * u.deg
     true_anomaly                        : u.Quantity = 0 * u.deg
     
-    def calc_semimajor_axis(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_semimajor_axis(self, attractor: Attractor = Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the **semi-major axis** of the orbit.
 
@@ -112,7 +112,7 @@ class OrbitalElements:
         
         error_msg = validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.km
+        if error_msg: logger.warning(error_msg); return None
         
         # >>> Algorithm
         
@@ -172,7 +172,7 @@ class OrbitalElements:
         
         return self.semimajor_axis * (1 + self.eccentricity)
     
-    def calc_specific_angular_momentum(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_specific_angular_momentum(self, attractor: Attractor = Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the **specific angular momentum** of the orbit.
 
@@ -188,7 +188,7 @@ class OrbitalElements:
         
         error_msg = validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.km**2 / u.s
+        if error_msg: logger.warning(error_msg); return None
         
         # >>> Algorithm
         
@@ -211,14 +211,14 @@ class OrbitalElements:
         
         return self.specific_angular_momentum
     
-    def calc_orbital_period(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_orbital_period(self, attractor: Attractor = Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the **orbital period** of the orbit.
 
         :param attractor: Main attractor, defaults to Attractor.EARTH
         :type attractor: Attractor
         :return: Orbital period
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
         
         📖 **References**
         
@@ -238,7 +238,7 @@ class OrbitalElements:
         
         error_msg = validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.s
+        if error_msg: logger.warning(error_msg); return None
         
         # >>> Algorithm
         
@@ -261,14 +261,14 @@ class OrbitalElements:
             
             return 0 * u.s
     
-    def calc_semilatus_rectum(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_semilatus_rectum(self, attractor: Attractor = Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the **semi-latus rectum** of the orbit.
 
         :param attractor: Main attractor, defaults to Attractor.EARTH
         :type attractor: Attractor
         :return: Semi-latus rectum
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
         
         📖 **References**
         
@@ -288,7 +288,7 @@ class OrbitalElements:
         
         error_msg = validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.km
+        if error_msg: logger.warning(error_msg); return None
         
         # >>> Algorithm
         
@@ -344,14 +344,14 @@ class OrbitalElements:
         self.semimajor_axis = 0.5 * (r_p + r_a)
         self.eccentricity = (r_a - r_p) / (r_a + r_p)
     
-    def calc_velocity(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_velocity(self, attractor: Attractor = Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the **orbital velocity** of the orbit.
 
         :param attractor: Main attractor, defaults to Attractor.EARTH
         :type attractor: Attractor
         :return: Orbital velocity
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
         
         📖 **References**
         
@@ -369,7 +369,7 @@ class OrbitalElements:
         
         error_msg = validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.km / u.s
+        if error_msg: logger.warning(error_msg); return None
         
         mu: float = BODIES[attractor].mu.to_value(u.km**3 / u.s**2)
         
@@ -383,7 +383,7 @@ class OrbitalElements:
             
             logger.warning("Specific angular momentum is zero")
             
-            return 0 * u.km / u.s
+            return None
         
         theta: float = self.true_anomaly.to_value(u.rad)
         

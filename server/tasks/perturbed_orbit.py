@@ -12,11 +12,11 @@ from common.app_data import AppData
 from common.web_socket_manager import WebSocketManager
 
 import spacelab.bodies as bd
-import spacelab.common as cm
 import spacelab.models.orbital_elements as sl_orbital_elements
 import spacelab.orbit.representation as sl_representation
 import spacelab.perturbations.orbit as sl_orbit
 import spacelab.models.results as sl_results
+import spacelab.utils.angle as sl_angle
 
 async def orbital_perturbations_analysis(payload: schema.SimulationModel, wsm: WebSocketManager, data: AppData) -> dict:
     """Asynchronous execution of orbital perturbations analysis
@@ -194,10 +194,10 @@ def compute_orbital_perturbations(payload: schema.SimulationModel, data: AppData
         oe_0 = sl_orbital_elements.OrbitalElements(specific_angular_momentum=oe_f.specific_angular_momentum,
                                    semimajor_axis=oe_f.semimajor_axis,
                                    eccentricity=oe_f.eccentricity,
-                                   inclination=cm.wrap_angle(oe_f.inclination, low=-90, high=180),
-                                   right_ascension_of_ascending_node=cm.wrap_angle(oe_f.right_ascension_of_ascending_node, low=0, high=360),
-                                   argument_of_periapsis=cm.wrap_angle(oe_f.argument_of_periapsis, low=0, high=360),
-                                   true_anomaly=cm.wrap_angle(oe_f.true_anomaly, low=0, high=360)) # ! Do not use [-180 ; 360]
+                                   inclination=sl_angle.wrap_angle(oe_f.inclination.to(u.deg), low=-90 * u.deg, high=180 * u.deg),
+                                   right_ascension_of_ascending_node=sl_angle.wrap_angle(oe_f.right_ascension_of_ascending_node.to(u.deg)),
+                                   argument_of_periapsis=sl_angle.wrap_angle(oe_f.argument_of_periapsis.to(u.deg)),
+                                   true_anomaly=sl_angle.wrap_angle(oe_f.true_anomaly.to(u.deg))) # ! Do not use [-180 ; 360]
         
         r_0, v_0 = sl_representation.keplerian_to_cartesian(attractor=attractor, orbital_elements=oe_0)
         

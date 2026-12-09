@@ -56,12 +56,10 @@ def test_orbit_parameters_preserve_barycenter_and_lagrangian_point_geometry():
     assert np.isclose(op.libration_point_4[0].to_value(u.km), op.libration_point_5[0].to_value(u.km))
 
 
-def test_orbit_parameters_invalid_attractor_returns_defaults():
+def test_orbit_parameters_invalid_attractor_returns_none():
     op = Orbit.orbit_parameters(body_1="Earth", body_2=Attractor.MOON)
 
-    assert isinstance(op, OrbitParametersCR3BP)
-    assert op.body_distance == 0 * u.km
-    assert op.dimensionless_mass_ratio_1 == 0 * u.one
+    assert op is None
 
 
 @pytest.mark.parametrize(
@@ -72,11 +70,10 @@ def test_orbit_parameters_invalid_attractor_returns_defaults():
         pytest.param(Attractor.EARTH, Attractor.MOON, -1 * u.km, id="invalid-jacobi-unit"),
     ],
 )
-def test_zero_velocity_curves_invalid_inputs_return_zero_grid(body_1, body_2, jacobi_constant):
+def test_zero_velocity_curves_invalid_inputs_return_none(body_1, body_2, jacobi_constant):
     regions = Orbit.zero_velocity_curves(body_1, body_2, jacobi_constant)
 
-    assert regions.shape == (1000, 1000)
-    assert np.count_nonzero(regions) == 0
+    assert regions is None
 
 
 def test_zero_velocity_curves_zero_jacobi_constant_marks_all_grid_points_allowed():

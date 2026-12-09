@@ -45,7 +45,7 @@ def test_propagate_of_angle_eccentric_anomaly():
         pytest.param(None, "true", id="invalid-angle-type"),
     ],
 )
-def test_propagate_of_angle_invalid_anomaly_options_return_zero_state(true_anomalies, angle_type):
+def test_propagate_of_angle_invalid_anomaly_options_return_none(true_anomalies, angle_type):
     result = sl_lagrange_coefficients.propagate_of_angle(
         attractor=sl_bodies.Attractor.EARTH,
         initial_position=np.array([-15634, 4689, 7407]) * u.km,
@@ -55,9 +55,7 @@ def test_propagate_of_angle_invalid_anomaly_options_return_zero_state(true_anoma
         angle_type=angle_type,
     )
 
-    assert len(result) == 2
-    assert result[0] == 0 * u.km
-    assert result[1] == 0 * u.km / u.s
+    assert result is None
 
 def test_universal_kepler_solution():
     """:cite:`curtis` EXAMPLE 3.6"""

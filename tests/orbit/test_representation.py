@@ -223,11 +223,11 @@ def test_longitude():
         argument_of_periapsis=0 * u.deg,
         true_anomaly=59.04 * u.deg)
     
-    latitude: sl_enums.AngleHemisphere = sl_representation.latitude(inclination=30 * u.deg, true_anomaly=59.04 * u.deg)
+    latitude: sl_representation.AngleHemisphere = sl_representation.latitude(inclination=30 * u.deg, true_anomaly=59.04 * u.deg)
     
     epoch = time.Time("2000-01-01 12:00:00", scale="utc")
     
-    longitude: sl_enums.AngleHemisphere = sl_representation.longitude(
+    longitude: sl_representation.AngleHemisphere = sl_representation.longitude(
         orbital_elements=oe, latitude=latitude, epoch=epoch, orbit_time=488.5 * u.minute)
     
     assert np.isclose(longitude.angle.to_value(u.deg), 154.3, atol=1e-1)
@@ -241,9 +241,9 @@ def test_longitude():
         argument_of_periapsis=0 * u.deg,
         true_anomaly=287 * u.deg)
     
-    latitude: sl_enums.AngleHemisphere = sl_representation.latitude(inclination=30 * u.deg, true_anomaly=287 * u.deg)
+    latitude: sl_representation.AngleHemisphere = sl_representation.latitude(inclination=30 * u.deg, true_anomaly=287 * u.deg)
     
-    longitude: sl_enums.AngleHemisphere = sl_representation.longitude(
+    longitude: sl_representation.AngleHemisphere = sl_representation.longitude(
         orbital_elements=oe, latitude=latitude, epoch=epoch, orbit_time=613.2 * u.minute)
     
     assert np.isclose(longitude.angle.to_value(u.deg), 0.5, atol=1e-1)
@@ -394,7 +394,7 @@ def test_velocity_vector_representations_preserve_magnitude_and_local_components
     )
 
 
-def test_perifocal_position_conversion_invalid_vector_returns_zero():
+def test_perifocal_position_conversion_invalid_vector_returns_none():
     oe = sl_orbital_elements.OrbitalElements(
         semimajor_axis=8350 * u.km,
         eccentricity=0.19760 * u.one,
@@ -409,7 +409,7 @@ def test_perifocal_position_conversion_invalid_vector_returns_zero():
         np.array([1, 0, 0]) * u.s,
     )
 
-    assert np.array_equal(result.to_value(u.km), np.zeros(3))
+    assert result is None
 
 
 def test_eclipse_duration_returns_no_eclipse_for_polar_sun_geometry():
@@ -426,37 +426,31 @@ def test_eclipse_duration_returns_no_eclipse_for_polar_sun_geometry():
     assert eclipse_duration == 0 * u.s
 
 
-def test_right_ascension_declination_invalid_position_returns_zero_angles():
-    right_ascension, declination = sl_representation.right_ascension_declination(
+def test_right_ascension_declination_invalid_position_returns_none():
+    result = sl_representation.right_ascension_declination(
         np.array([1, 2]) * u.km,
     )
 
-    assert right_ascension == 0 * u.deg
-    assert declination == 0 * u.deg
+    assert result is None
 
 
-def test_cartesian_to_keplerian_invalid_attractor_returns_default_elements():
+def test_cartesian_to_keplerian_invalid_attractor_returns_none():
     oe = sl_representation.cartesian_to_keplerian(
         attractor="Earth",
         position=np.array([7000, 0, 0]) * u.km,
         velocity=np.array([0, 7.5, 0]) * u.km / u.s,
     )
 
-    assert isinstance(oe, sl_orbital_elements.OrbitalElements)
-    assert oe.semimajor_axis == 0 * u.km
-    assert oe.eccentricity == 0 * u.one
+    assert oe is None
 
 
 def test_horizon_footprint_rejects_nonpositive_altitude():
-    footprint, tangent_angle, line_of_sight_angle, access_area = sl_representation.horizon_footprint(
+    result = sl_representation.horizon_footprint(
         sl_bodies.Attractor.EARTH,
         0 * u.km,
     )
 
-    assert footprint == 0 * u.km
-    assert tangent_angle == 0 * u.rad
-    assert line_of_sight_angle == 0 * u.rad
-    assert access_area == 0 * u.rad
+    assert result is None
 
 
 def test_ground_track_rejects_hyperbolic_orbit():
@@ -470,11 +464,10 @@ def test_ground_track_rejects_hyperbolic_orbit():
         true_anomaly=30 * u.deg,
     )
 
-    right_ascension, declination = sl_representation.ground_track_propagation(
+    result = sl_representation.ground_track_propagation(
         sl_bodies.Attractor.EARTH,
         oe,
         time.TimeDelta(60 * u.s),
     )
 
-    assert right_ascension == 0 * u.deg
-    assert declination == 0 * u.deg
+    assert result is None

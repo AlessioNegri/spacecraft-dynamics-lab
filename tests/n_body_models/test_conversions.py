@@ -105,11 +105,7 @@ def test_cartesian_to_orbit_parameters_line():
                      np.array([0, 7.5]) * u.km / u.s, id="invalid-velocity-shape"),
     ],
 )
-def test_cartesian_to_orbit_parameters_returns_defaults_for_invalid_inputs(attractor, position, velocity):
+def test_cartesian_to_orbit_parameters_returns_none_for_invalid_inputs(attractor, position, velocity):
     op = sl_conversions.cartesian_to_orbit_parameters(attractor, position, velocity)
 
-    assert isinstance(op, sl_orbit_parameters.OrbitParameters)
-    assert op.conic_type == ""
-    assert op.specific_angular_momentum == 0 * u.km**2 / u.s
-    assert op.semimajor_axis == 0 * u.km
-    assert op.eccentricity == 0 * u.one
+    assert op is None

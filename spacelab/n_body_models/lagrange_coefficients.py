@@ -45,7 +45,7 @@ def propagate_of_angle( # NOSONAR python:S3776
     initial_velocity: u.Quantity,
     delta_true_anomaly: u.Quantity,
     true_anomalies: ty.List[u.Quantity] | None = None,
-    angle_type: sl_enums.AngleType = sl_enums.AngleType.TRUE_ANOMALY) -> ty.List[u.Quantity]:
+    angle_type: sl_enums.AngleType = sl_enums.AngleType.TRUE_ANOMALY) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Given initial position and velocity, find position and velocity after true anomaly changes by delta.
 
@@ -62,7 +62,7 @@ def propagate_of_angle( # NOSONAR python:S3776
     :param angle_type: Angle type associated to the underlying algorithm, defaults to sl_enums.AngleType.TRUE_ANOMALY
     :type angle_type: u.Quantity
     :return: [Position, Velocity]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📌 **Notes**
     
@@ -87,31 +87,29 @@ def propagate_of_angle( # NOSONAR python:S3776
     """
     # >>> Validation
     
-    empty: list = [0 * u.km, 0 * u.km / u.s]
-    
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * initial_position
     
     err_msg = sl_validator.validate_quantity_vector("initial_position", initial_position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * initial_velocity
     
     err_msg = sl_validator.validate_quantity_vector("initial_velocity", initial_velocity, u.km / u.s, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * delta_true_anomaly
     
     err_msg = sl_validator.validate_quantity_angle("delta_true_anomaly", delta_true_anomaly)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * true_anomalies
     
@@ -119,29 +117,29 @@ def propagate_of_angle( # NOSONAR python:S3776
         
         if true_anomalies is None or len(true_anomalies) != 2:
         
-            sl_logger.logger.warning("'true_anomalies' must be a list of two elements [initial, final]"); return empty
+            sl_logger.logger.warning("'true_anomalies' must be a list of two elements [initial, final]"); return None
     
         err_msg = sl_validator.validate_quantity("true_anomalies[0]", true_anomalies[0], u.rad)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return empty
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         err_msg = sl_validator.validate_quantity("true_anomalies[1]", true_anomalies[1], u.rad)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return empty
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         if true_anomalies[1] < true_anomalies[0]:
             
-            sl_logger.logger.warning("'true_anomalies[1]' must be greater than 'true_anomalies[0]'"); return empty
+            sl_logger.logger.warning("'true_anomalies[1]' must be greater than 'true_anomalies[0]'"); return None
         
         if true_anomalies[1] - true_anomalies[0] != delta_true_anomaly:
             
-            sl_logger.logger.warning("'true_anomalies[1]' - 'true_anomalies[0]' must be equal to 'delta_true_anomaly'"); return empty
+            sl_logger.logger.warning("'true_anomalies[1]' - 'true_anomalies[0]' must be equal to 'delta_true_anomaly'"); return None
     
     # * angle_type
     
     err_msg = sl_validator.validate_type("angle_type", angle_type, sl_enums.AngleType)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -243,14 +241,14 @@ def propagate_of_angle( # NOSONAR python:S3776
     
     return [r_f, v_f]
 
-def S(z: float) -> float: # NOSONAR python:S100
+def S(z: float | int) -> ty.Optional[float]: # NOSONAR python:S100
     """
     Stumpff Function S(z) => c_3(z) defined by an infinite series.
 
     :param z: Variable
-    :type z: float
+    :type z: float | int
     :return: Evaluation
-    :rtype: float
+    :rtype: ty.Optional[float]
     
     📖 **References**
     
@@ -259,6 +257,16 @@ def S(z: float) -> float: # NOSONAR python:S100
     - :cite:`walter`
         - Section 7.4.8 *Universal Variable Formulation*
     """
+    
+    # >>> Validation
+    
+    # * z
+    
+    err_msg: str | None = sl_validator.validate_type("z", z, float | int)
+    
+    if err_msg: sl_logger.logger.warning(err_msg); return None
+    
+    # >>> Algorithm
     
     if z > 0: # ? Ellipse
         
@@ -272,14 +280,14 @@ def S(z: float) -> float: # NOSONAR python:S100
         
         return 1/6
 
-def C(z: float) -> float: # NOSONAR python:S100
+def C(z: float | int) -> ty.Optional[float]: # NOSONAR python:S100
     """
     Stumpff Function C(z) => c_2(z) defined by an infinite series.
 
     :param z: Variable
-    :type z: float
+    :type z: float | int
     :return: Evaluation
-    :rtype: float
+    :rtype: ty.Optional[float]
     
     📖 **References**
     
@@ -288,6 +296,16 @@ def C(z: float) -> float: # NOSONAR python:S100
     - :cite:`walter`
         - Section 7.4.8 *Universal Variable Formulation*
     """
+    
+    # >>> Validation
+    
+    # * z
+    
+    err_msg: str | None = sl_validator.validate_type("z", z, float | int)
+    
+    if err_msg: sl_logger.logger.warning(err_msg); return None
+    
+    # >>> Algorithm
     
     if z > 0: # ? Ellipse
         
@@ -306,7 +324,7 @@ def universal_kepler_solution(
     initial_position: u.Quantity,
     initial_radial_velocity: u.Quantity,
     alpha: u.Quantity,
-    delta_time: time.TimeDelta) -> u.Quantity:
+    delta_time: time.TimeDelta) -> ty.Optional[u.Quantity]:
     """
     Calculate the **universal variable** :math:`\\chi` solving the *universal Kepler equation*.
 
@@ -321,7 +339,7 @@ def universal_kepler_solution(
     :param delta_time: Delta time
     :type delta_time: time.TimeDelta
     :return: Universal variable :math:`\\chi` [km^0.5]
-    :rtype: u.Quantity
+    :rtype: ty.Optional[u.Quantity]
     
     📖 **References**
     
@@ -331,37 +349,35 @@ def universal_kepler_solution(
     
     # >>> Validation
     
-    empty: u.Quantity = 0 * u.km**0.5
-    
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * initial_position
     
     err_msg = sl_validator.validate_quantity("initial_position", initial_position, u.km)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * initial_radial_velocity
     
     err_msg = sl_validator.validate_quantity("initial_radial_velocity", initial_radial_velocity, u.km / u.s)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * alpha
     
     err_msg = sl_validator.validate_quantity("alpha", alpha, 1 / u.km)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * delta_time
     
     err_msg = sl_validator.validate_time_delta("delta_time", delta_time)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -402,7 +418,7 @@ def lagrange_coefficients(
     initial_position: u.Quantity,
     alpha: u.Quantity,
     delta_time: time.TimeDelta,
-    universal_anomaly: u.Quantity) -> ty.List[u.Quantity]:
+    universal_anomaly: u.Quantity) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Calculate the **Lagrange-Gibbs coefficients** :math:`f` and :math:`g` using the universal variable :math:`chi`.
 
@@ -417,7 +433,7 @@ def lagrange_coefficients(
     :param universal_anomaly: Universal anomaly (:math:`chi`)
     :type universal_anomaly: u.Quantity
     :return: Lagrange coefficients [f, g]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📖 **References**
     
@@ -479,7 +495,7 @@ def propagate_position_velocity(
     attractor: sl_bodies.Attractor,
     initial_position: u.Quantity,
     initial_velocity: u.Quantity,
-    delta_time: time.TimeDelta) -> ty.List[u.Quantity]:
+    delta_time: time.TimeDelta) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Evaluate the position and velocity after delta time from the initial state using the universal variable
     formulation of Lagrange coefficients.
@@ -503,31 +519,29 @@ def propagate_position_velocity(
     
     # >>> Validation
     
-    empty: list = [0 * u.km, 0 * u.km / u.s]
-    
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * initial_position
     
     err_msg = sl_validator.validate_quantity_vector("initial_position", initial_position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * initial_velocity
     
     err_msg = sl_validator.validate_quantity_vector("initial_velocity", initial_velocity, u.km / u.s, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * delta_time
     
     err_msg = sl_validator.validate_time_delta("delta_time", delta_time)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     

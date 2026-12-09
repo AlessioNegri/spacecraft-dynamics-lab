@@ -36,4 +36,4 @@ atmospheric_gas_constant: u.Quantity = 287.052874 * u.J / (u.kg * u.K)
 
 # * Geocentric equatorial radius - r_GEO
 
-geocentric_equatorial_radius: float = 42_164.0
+geocentric_equatorial_radius: u.Quantity = 42_164.0 * u.km

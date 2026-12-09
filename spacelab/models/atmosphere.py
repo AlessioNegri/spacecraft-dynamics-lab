@@ -4,14 +4,13 @@ import pathlib as pl
 import scipy.interpolate as interpolate
 import typing as ty
 
-from spacelab.enums import AtmosphereModel
-from spacelab.utils.logger import logger
-from spacelab.utils.singleton import Singleton
-from spacelab.utils.validator import validate_quantity, validate_type
+import spacelab.enums as sl_enums
+import spacelab.physical_constants as sl_physical_constants
+import spacelab.utils.logger as sl_logger
+import spacelab.utils.singleton as sl_singleton
+import spacelab.utils.validator as sl_validator
 
-import spacelab.physical_constants as sl_constants
-
-class Atmosphere(Singleton):
+class Atmosphere(sl_singleton.Singleton):
     """
     **Atmosphere** describes the models used for modeling the thermodynamics properties of the Earth's atmosphere.
 
@@ -84,13 +83,13 @@ class Atmosphere(Singleton):
         
         if not file.exists():
             
-            logger.warning(f"File {file} not found")
+            sl_logger.logger.warning(f"File {file} not found")
             
             return
         
         data: np.ndarray = np.loadtxt(fname=file, delimiter=",", skiprows=1)
         
-        logger.info(f"File {file} loaded")
+        sl_logger.logger.info(f"File {file} loaded")
 
         z: np.ndarray = data[:, 0].astype(float) # ? Altitude [km]
         T: np.ndarray = data[:, 1].astype(float) # ? Temperature [K]
@@ -121,13 +120,13 @@ class Atmosphere(Singleton):
         
         if not file.exists():
             
-            logger.warning(f"File {file} not found")
+            sl_logger.logger.warning(f"File {file} not found")
             
             return
         
         data: np.ndarray = np.loadtxt(fname=file, delimiter=",", skiprows=1)
         
-        logger.info(f"File {file} loaded")
+        sl_logger.logger.info(f"File {file} loaded")
 
         self.altitude = data[:, 0].astype(float) # ? Geometric altitude [km]
         self.density_USSA76 = data[:, 1].astype(float) # ? Density [kg / m^3]
@@ -136,7 +135,9 @@ class Atmosphere(Singleton):
         self.scale_height_CIRA72 = data[:, 4].astype(float) # ? Scale height [km]
 
     def thermodynamic_properties(
-        self, altitude: u.Quantity, thermodynamic_consistency: bool = False) -> ty.List[u.Quantity] | None:
+        self,
+        altitude: u.Quantity,
+        thermodynamic_consistency: bool = False) -> ty.Optional[ty.List[u.Quantity]]:
         """
         Computes temperature, pressure, and density at the requested altitude using the 1976 U.S. Standard Atmosphere.
 
@@ -145,30 +146,30 @@ class Atmosphere(Singleton):
         :param thermodynamic_consistency: Enforce thermodynamic consistency, defaults to False
         :type thermodynamic_consistency: bool, optional
         :return: Temperature, pressure, and density
-        :rtype: ty.List[u.Quantity] | None
+        :rtype: ty.Optional[ty.List[u.Quantity]]
         """
         
         # >>> Validation
         
         # * altitude
         
-        err_msg: str | None = validate_quantity("altitude", altitude, u.m)
+        err_msg: str | None = sl_validator.validate_quantity("altitude", altitude, u.m)
         
-        if err_msg: logger.warning(err_msg); return None
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         z: np.ndarray = np.asarray(altitude.to_value(u.km), dtype=float)
         
         if z < 0:
             
-            logger.warning("'altitude' cannot be < 0 km")
+            sl_logger.logger.warning("'altitude' cannot be < 0 km")
             
             return None
         
         # * altitude
         
-        err_msg = validate_type("thermodynamic_consistency", thermodynamic_consistency, bool)
+        err_msg = sl_validator.validate_type("thermodynamic_consistency", thermodynamic_consistency, bool)
         
-        if err_msg: logger.warning(err_msg); return None
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # >>> Algorithm
         
@@ -180,14 +181,16 @@ class Atmosphere(Singleton):
         
         if thermodynamic_consistency:
             
-            R: u.Quantity = sl_constants.atmospheric_gas_constant
+            R: u.Quantity = sl_physical_constants.atmospheric_gas_constant
             
             density = (pressure.to(u.Pa) / (R * temperature)).decompose()
         
         return temperature, pressure.to(u.Pa), density
 
     def sample_properties(
-        self, altitude_grid: ty.Iterable[u.Quantity] | None = None, thermodynamic_consistency: bool = False) -> ty.List[np.ndarray] | None:
+        self,
+        altitude_grid: ty.Iterable[u.Quantity] | None = None,
+        thermodynamic_consistency: bool = False) -> ty.Optional[ty.List[np.ndarray]]:
         """
         Samples the thermodynamic properties from the given grid of altitudes. If the grid is not given, a default one
         is used (0 km - 1000 km).
@@ -197,7 +200,7 @@ class Atmosphere(Singleton):
         :param thermodynamic_consistency: Enforce thermodynamic consistency, defaults to False
         :type thermodynamic_consistency: bool, optional
         :return: Arrays for temperature (K), pressure (kPa), and density (kg / m**3)
-        :rtype: ty.List[np.ndarray] | None
+        :rtype: ty.Optional[ty.List[np.ndarray]]
         """
         
         # >>> Validation
@@ -206,7 +209,7 @@ class Atmosphere(Singleton):
         
         if altitude_grid is not None and not isinstance(altitude_grid, ty.Iterable):
             
-            logger.warning(f"'altitude_grid' expected {ty.Iterable[u.Quantity]}, got {type(altitude_grid)}")
+            sl_logger.logger.warning(f"'altitude_grid' expected {ty.Iterable[u.Quantity]}, got {type(altitude_grid)}")
             
             return None
 
@@ -218,15 +221,15 @@ class Atmosphere(Singleton):
             
             if item.to_value(u.km) < 0:
                 
-                logger.warning(f"'altitude_grid[{i}]' cannot be < 0 km")
+                sl_logger.logger.warning(f"'altitude_grid[{i}]' cannot be < 0 km")
                 
                 return None
             
         # * thermodynamic_consistency
         
-        err_msg = validate_type("thermodynamic_consistency", thermodynamic_consistency, bool)
+        err_msg = sl_validator.validate_type("thermodynamic_consistency", thermodynamic_consistency, bool)
         
-        if err_msg: logger.warning(err_msg); return None
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # >>> Algorithm
         
@@ -250,7 +253,10 @@ class Atmosphere(Singleton):
 
         return np.asarray(temperatures), np.asarray(pressures), np.asarray(densities)
     
-    def density(self, altitude: u.Quantity, model: AtmosphereModel = AtmosphereModel.USSA76) -> ty.List[u.Quantity]:
+    def density(
+        self,
+        altitude: u.Quantity,
+        model: sl_enums.AtmosphereModel = sl_enums.AtmosphereModel.USSA76) -> ty.Optional[ty.List[u.Quantity]]:
         """
         Calculates the atmospheric density given the altitude above the Earth using one of the following models:
         
@@ -259,10 +265,10 @@ class Atmosphere(Singleton):
         
         :param altitude: Altitude
         :type altitude: u.Quantity
-        :param model: Atmosphere model, defaults to AtmosphereModel.USSA76
-        :type model: AtmosphereModel, optional
+        :param model: Atmosphere model, defaults to sl_enums.AtmosphereModel.USSA76
+        :type model: sl_enums.AtmosphereModel, optional
         :return: Density and scale height
-        :rtype: ty.List[u.Quantity]
+        :rtype: ty.Optional[ty.List[u.Quantity]]
 
         📌 **Notes**
         
@@ -281,23 +287,23 @@ class Atmosphere(Singleton):
         
         # * altitude
         
-        err_msg = validate_quantity("altitude", altitude, u.m)
+        err_msg = sl_validator.validate_quantity("altitude", altitude, u.m)
         
-        if err_msg: logger.warning(err_msg); return None
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         z: float = altitude.to_value(u.km)
         
         if z < 0:
             
-            logger.warning("'altitude' cannot be < 0 km")
+            sl_logger.logger.warning("'altitude' cannot be < 0 km")
             
             return None
             
         # * model
         
-        err_msg = validate_type("model", model, AtmosphereModel)
+        err_msg = sl_validator.validate_type("model", model, sl_enums.AtmosphereModel)
         
-        if err_msg: logger.warning(err_msg); return None
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # >>> Algorithm
         
@@ -305,12 +311,12 @@ class Atmosphere(Singleton):
         rho: np.ndarray
         H: np.ndarray
         
-        if model == AtmosphereModel.USSA76:
+        if model == sl_enums.AtmosphereModel.USSA76:
             
             rho = self.density_USSA76
             H = self.scale_height_USSA76
         
-        elif model == AtmosphereModel.CIRA72:
+        elif model == sl_enums.AtmosphereModel.CIRA72:
             
             rho = self.density_CIRA72
             H = self.scale_height_CIRA72
@@ -323,7 +329,7 @@ class Atmosphere(Singleton):
             
         elif z < h[0]:
             
-            logger.warning(f"'altitude' is below {h[0]} km, using density at {h[0]} km")
+            sl_logger.logger.warning(f"'altitude' is below {h[0]} km, using density at {h[0]} km")
             
             z = h[0]
         

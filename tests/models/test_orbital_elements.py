@@ -134,18 +134,16 @@ def test_calculates_velocity_from_orbital_elements(orbital_elements):
 
 
 @pytest.mark.parametrize(
-    ("method_name", "expected_unit"),
+    "method_name",
     [
-        ("calc_semimajor_axis", u.km),
-        ("calc_specific_angular_momentum", u.km**2 / u.s),
-        ("calc_orbital_period", u.s),
-        ("calc_semilatus_rectum", u.km),
-        ("calc_velocity", u.km / u.s),
+        "calc_semimajor_axis",
+        "calc_specific_angular_momentum",
+        "calc_orbital_period",
+        "calc_semilatus_rectum",
+        "calc_velocity",
     ],
 )
-def test_invalid_attractor_returns_zero_with_expected_unit(orbital_elements, method_name, expected_unit):
-    
-    result: u.Quantity = getattr(orbital_elements, method_name)(attractor="Earth")
+def test_invalid_attractor_returns_none(orbital_elements, method_name):
+    result = getattr(orbital_elements, method_name)(attractor="Earth")
 
-    assert result.unit == expected_unit
-    assert result.value == 0
+    assert result is None

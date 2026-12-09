@@ -25,8 +25,8 @@ def test_calc_propellant_mass():
 
 def test_propellant_mass_rejects_invalid_inputs(rocket_motor: RocketMotor):
     
-	assert rocket_motor.calc_propellant_mass(2.5 * u.kg) == 0 * u.kg
-	assert rocket_motor.calc_propellant_mass(2.5 * u.km / u.s, attractor="Earth") == 0 * u.kg
+	assert rocket_motor.calc_propellant_mass(2.5 * u.kg) is None
+	assert rocket_motor.calc_propellant_mass(2.5 * u.km / u.s, attractor="Earth") is None
 
 def test_propellant_mass_returns_zero_for_nonpositive_specific_impulse(rocket_motor: RocketMotor):
     
@@ -50,16 +50,16 @@ def test_calc_burn_time():
 		(300 * u.s, 0 * u.N),
 	],
 )
-def test_burn_time_returns_zero_for_invalid_engine_parameters(specific_impulse: u.Quantity, thrust: u.Quantity):
+def test_burn_time_returns_none_for_invalid_engine_parameters(specific_impulse: u.Quantity, thrust: u.Quantity):
     
 	motor = RocketMotor(specific_impulse=specific_impulse, thrust=thrust, spacecraft_mass=2000 * u.kg)
 
-	assert motor.calc_burn_time(100 * u.kg) == 0 * u.s
+	assert motor.calc_burn_time(100 * u.kg) is None
 
 def test_burn_time_rejects_invalid_inputs(rocket_motor: RocketMotor):
     
-	assert rocket_motor.calc_burn_time(100 * u.m) == 0 * u.s
-	assert rocket_motor.calc_burn_time(100 * u.kg, attractor="Earth") == 0 * u.s
+	assert rocket_motor.calc_burn_time(100 * u.m) is None
+	assert rocket_motor.calc_burn_time(100 * u.kg, attractor="Earth") is None
 
 
 def test_calc_effective_exhaust_velocity(rocket_motor: RocketMotor):
@@ -71,7 +71,7 @@ def test_calc_effective_exhaust_velocity(rocket_motor: RocketMotor):
 
     assert exhaust_velocity.unit == u.m / u.s
     assert exhaust_velocity.to_value(u.m / u.s) == pytest.approx(expected_velocity, abs=1e-3)
-    assert rocket_motor.calc_effective_exhaust_velocity(attractor="Earth") == 0 * u.m / u.s
+    assert rocket_motor.calc_effective_exhaust_velocity(attractor="Earth") is None
 
 
 def test_calc_propellant_mass_flow_rate(rocket_motor: RocketMotor):
@@ -83,10 +83,10 @@ def test_calc_propellant_mass_flow_rate(rocket_motor: RocketMotor):
 	assert mass_flow_rate.unit == u.kg / u.s
 	assert mass_flow_rate.to_value(u.kg / u.s) == pytest.approx(expected_flow_rate.to_value(u.kg / u.s), abs=1e-3)
 
-def test_mass_flow_rate_returns_zero_for_invalid_attractor_or_exhaust_velocity(rocket_motor: RocketMotor):
+def test_mass_flow_rate_returns_none_for_invalid_attractor_or_exhaust_velocity(rocket_motor: RocketMotor):
     
-    assert rocket_motor.calc_propellant_mass_flow_rate(attractor="Earth") == 0 * u.kg / u.s
+    assert rocket_motor.calc_propellant_mass_flow_rate(attractor="Earth") is None
 
     rocket_motor.specific_impulse = 0 * u.s
 
-    assert rocket_motor.calc_propellant_mass_flow_rate() == 0 * u.kg / u.s
+    assert rocket_motor.calc_propellant_mass_flow_rate() is None

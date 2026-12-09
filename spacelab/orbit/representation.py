@@ -30,23 +30,54 @@ import spacelab.enums as sl_enums
 import spacelab.models.orbit_parameters as sl_orbit_parameters
 import spacelab.models.orbital_elements as sl_orbital_elements
 import spacelab.n_body_models.conversions as sl_conversions
-import spacelab.orbit.determination as orbit_determination
 import spacelab.orbit.position as sl_position
 import spacelab.orbit.time as sl_time
 import spacelab.utils.angle as sl_angle
 import spacelab.utils.logger as sl_logger
 import spacelab.utils.validator as sl_validator
 
+class AngleHemisphere(ty.NamedTuple):
+    """Tuple with angle and hemisphere"""
+    
+    angle: u.Quantity
+    hemisphere: sl_enums.Hemisphere
+    
+    def to_signed_angle(self) -> u.Quantity:
+        
+        if self.hemisphere == sl_enums.Hemisphere.NORTH:
+            
+            return self.angle
+        
+        elif self.hemisphere == sl_enums.Hemisphere.SOUTH:
+            
+            return -self.angle
+
+        elif self.hemisphere == sl_enums.Hemisphere.EAST:
+                    
+            return self.angle
+        
+        elif self.hemisphere == sl_enums.Hemisphere.WEST:
+            
+            return -self.angle
+
+        elif self.hemisphere == sl_enums.Hemisphere.EQUATOR:
+            
+            return 0 * u.deg
+        
+        else:
+            
+            return 0 * u.deg
+
 # * curtis
 
-def right_ascension_declination(position: u.Quantity) -> ty.List[u.Quantity]:
+def right_ascension_declination(position: u.Quantity) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Calculates the **Right Ascension** and **Declination** of the given position vector.
 
     :param position: Position vector
     :type position: u.Quantity
     :return: [:math:`\\alpha` (-180; +180), :math:`\\delta` (0; 360)]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📌 **Notes**
     
@@ -69,7 +100,7 @@ def right_ascension_declination(position: u.Quantity) -> ty.List[u.Quantity]:
     
     err_msg: str | None = sl_validator.validate_quantity_vector("position", position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return [0 * u.deg, 0 * u.deg]
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -98,7 +129,7 @@ def right_ascension_declination(position: u.Quantity) -> ty.List[u.Quantity]:
 def cartesian_to_keplerian( # NOSONAR python:S3776
     attractor: sl_bodies.Attractor,
     position: u.Quantity,
-    velocity: u.Quantity) -> sl_orbital_elements.OrbitalElements:
+    velocity: u.Quantity) -> ty.Optional[sl_orbital_elements.OrbitalElements]:
     """
     Calculates the *Orbital Elements* from position and velocity vectors in *Geocentric Equatorial Frame* (*GEF*) / 
     *Earth-Centered Inertial* (*ECI*) frame.
@@ -110,7 +141,7 @@ def cartesian_to_keplerian( # NOSONAR python:S3776
     :param velocity: Velocity vector
     :type velocity: u.Quantity
     :return: Orbital Elements
-    :rtype: sl_orbital_elements.OrbitalElements
+    :rtype: ty.Optional[sl_orbital_elements.OrbitalElements]
     
     📌 **Notes**
     
@@ -148,19 +179,19 @@ def cartesian_to_keplerian( # NOSONAR python:S3776
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return oe
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * position
     
     err_msg = sl_validator.validate_quantity_vector("position", position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return oe
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * position
     
     err_msg = sl_validator.validate_quantity_vector("velocity", velocity, u.km / u.s, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return oe
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -278,14 +309,14 @@ def cartesian_to_keplerian( # NOSONAR python:S3776
     
     return oe
 
-def rotation_matrix_ijk_to_pqw(orbital_elements: sl_orbital_elements.OrbitalElements) -> np.ndarray:
+def rotation_matrix_ijk_to_pqw(orbital_elements: sl_orbital_elements.OrbitalElements) -> ty.Optional[np.ndarray]:
     """
     Rotation matrix from **Geocentric Equatorial Frame** (*IJK*) to **Perifocal Frame** (*PQW*)
 
     :param orbital_elements: Orbital Elements
     :type orbital_elements: sl_orbital_elements.OrbitalElements
     :return: Rotation matrix
-    :rtype: np.ndarray
+    :rtype: ty.Optional[np.ndarray]
     
     📌 **Notes**
     
@@ -316,7 +347,7 @@ def rotation_matrix_ijk_to_pqw(orbital_elements: sl_orbital_elements.OrbitalElem
     
     err_msg: str | None = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return np.zeros(shape=(3,3))
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -352,7 +383,7 @@ def rotation_matrix_ijk_to_pqw(orbital_elements: sl_orbital_elements.OrbitalElem
 def geocentric_equatorial_to_perifocal(
     attractor: sl_bodies.Attractor,
     position: u.Quantity,
-    velocity: u.Quantity) -> ty.List[u.Quantity]:
+    velocity: u.Quantity) -> ty.Optional[ty.List[u.Quantity]]:
     """
     **Geocentric Equatiorial Frame** (*IJK*) --> **Perifocal Frame** (*PQW*)
 
@@ -363,7 +394,7 @@ def geocentric_equatorial_to_perifocal(
     :param velocity: Velocity vector GEF
     :type velocity: u.Quantity
     :return: [position vector PQW, velocity vector PQW]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📖 **References**
     
@@ -371,27 +402,25 @@ def geocentric_equatorial_to_perifocal(
         - Section 4.6 *Transformation between geocentric equatorial and perifocal frame*
     """
     
-    empty: np.ndarray = [np.zeros(3,), np.zeros(3,)]
-    
     # >>> Validation
     
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * position
     
     err_msg = sl_validator.validate_quantity_vector("position", position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * velocity
     
     err_msg = sl_validator.validate_quantity_vector("velocity", velocity, u.km / u.s, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -415,7 +444,7 @@ def geocentric_equatorial_to_perifocal(
 
 def keplerian_to_cartesian(
     attractor: sl_bodies.Attractor,
-    orbital_elements : sl_orbital_elements.OrbitalElements) -> ty.List[u.Quantity]:
+    orbital_elements : sl_orbital_elements.OrbitalElements) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Calculates the *Geocentric Equatorial Frame* (*GEF*) position and velocity vectors from *Orbital Elements*.
 
@@ -424,7 +453,7 @@ def keplerian_to_cartesian(
     :param orbital_elements: Orbital Elements
     :type orbital_elements: sl_orbital_elements.OrbitalElements
     :return: [position vector GEF, velocity vector GEF]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📖 **References**
     
@@ -434,21 +463,19 @@ def keplerian_to_cartesian(
         - Section 3.5 *Transforming Orbital Elements to Cartesian Coordinates*
     """
     
-    empty: np.ndarray = [np.zeros(3,), np.zeros(3,)]
-    
     # >>> Validation
     
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * orbital_elements
     
     err_msg = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -478,7 +505,7 @@ def keplerian_to_cartesian(
 
 def planet_oblateness_effect(
     attractor: sl_bodies.Attractor,
-    orbital_elements: sl_orbital_elements.OrbitalElements) -> ty.List[u.Quantity]:
+    orbital_elements: sl_orbital_elements.OrbitalElements) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Calculates the planet oblateness effect.
 
@@ -487,7 +514,7 @@ def planet_oblateness_effect(
     :param orbital_elements: Orbital Elements
     :type orbital_elements: sl_orbital_elements.OrbitalElements
     :return: [Right Ascension of Ascending Node variation, Argument of Periapsis variation]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📌 **Notes**
     
@@ -516,21 +543,19 @@ def planet_oblateness_effect(
         - Section 4.7 *Effects of the earth's oblateness*
     """
     
-    empty: ty.List = [0 * u.deg / u.s, 0 * u.deg / u.s]
-    
     # >>> Validation
     
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * orbital_elements
     
     err_msg = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -555,7 +580,7 @@ def planet_oblateness_effect(
 def ground_track_propagation(
     attractor: sl_bodies.Attractor,
     orbital_elements: sl_orbital_elements.OrbitalElements,
-    time_step: time.TimeDelta) -> ty.List[u.Quantity]:
+    time_step: time.TimeDelta) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Calculates the **Ground Track** for the given time step.
 
@@ -566,7 +591,7 @@ def ground_track_propagation(
     :param time_step: Time step
     :type time_step: time.TimeDelta
     :return: [right ascension (-180; +180), declination (0; 360)]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📌 **Notes**
     
@@ -583,27 +608,25 @@ def ground_track_propagation(
         - Section 3.6 *Ground Tracks*
     """
     
-    empty: ty.List = [0 * u.deg, 0 * u.deg]
-    
     # >>> Validation
     
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * orbital_elements
     
     err_msg = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * time_step
     
     err_msg = sl_validator.validate_time_delta("time_step", time_step)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -614,7 +637,7 @@ def ground_track_propagation(
         
         sl_logger.logger.warning("Valid only for circular / elliptical orbits")
         
-        return empty
+        return None
     
     # ? 1. Oblateness
     
@@ -689,7 +712,7 @@ def ground_track_propagation(
 
 # * sforza
 
-def latitude(inclination: u.Quantity, true_anomaly: u.Quantity) -> sl_enums.AngleHemisphere:
+def latitude(inclination: u.Quantity, true_anomaly: u.Quantity) -> ty.Optional[AngleHemisphere]:
     """
     Calculates the spacecraft latitude.
 
@@ -698,7 +721,7 @@ def latitude(inclination: u.Quantity, true_anomaly: u.Quantity) -> sl_enums.Angl
     :param true_anomaly: Orbit true anomaly position
     :type true_anomaly: u.Quantity
     :return: (Latitude, Hemisphere)
-    :rtype: sl_enums.AngleHemisphere
+    :rtype: ty.Optional[AngleHemisphere]
     
     📌 **Notes**
     
@@ -718,21 +741,19 @@ def latitude(inclination: u.Quantity, true_anomaly: u.Quantity) -> sl_enums.Angl
         - Section 5.4.2 *THE SPACECRAFT'S LATITUDE*
     """
     
-    empty = sl_enums.AngleHemisphere(angle=0 * u.deg, hemisphere=sl_enums.Hemisphere.EQUATOR)
-    
     # >>> Validation
     
     # * inclination
     
     err_msg: str | None = sl_validator.validate_quantity_angle("inclination", inclination)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * true_anomaly
     
     err_msg = sl_validator.validate_quantity_angle("true_anomaly", true_anomaly)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -740,7 +761,7 @@ def latitude(inclination: u.Quantity, true_anomaly: u.Quantity) -> sl_enums.Angl
         
         sl_logger.logger.warning("'inclination' must be in [0, 180] deg")
         
-        return empty
+        return None
     
     inc: float = inclination.to_value(u.rad)
     ta: float = true_anomaly.to_value(u.rad)
@@ -757,26 +778,26 @@ def latitude(inclination: u.Quantity, true_anomaly: u.Quantity) -> sl_enums.Angl
         
         hemisphere = sl_enums.Hemisphere.SOUTH
 
-    return sl_enums.AngleHemisphere(angle=np.abs(lat), hemisphere=hemisphere)
+    return AngleHemisphere(angle=np.abs(lat), hemisphere=hemisphere)
 
 def longitude(
     orbital_elements: sl_orbital_elements.OrbitalElements,
-    latitude: sl_enums.AngleHemisphere,
+    latitude: AngleHemisphere,
     epoch: time.Time,
-    orbit_time: u.Quantity) -> sl_enums.AngleHemisphere:
+    orbit_time: u.Quantity) -> ty.Optional[AngleHemisphere]:
     """
     Calculates the spacecraft longitude.
 
     :param orbital_elements: Orbital elements
     :type orbital_elements: sl_orbital_elements.OrbitalElements
     :param latitude: Spacecraft latitude
-    :type latitude: sl_enums.AngleHemisphere
+    :type latitude: AngleHemisphere
     :param epoch: Epoch time
     :type epoch: time.Time
     :param orbit_time: Spacecraft orbit time
     :type orbit_time: u.Quantity
     :return: (Longitude, Hemisphere)
-    :rtype: sl_enums.AngleHemisphere
+    :rtype: ty.Optional[AngleHemisphere]
     
     📌 **Notes**
     
@@ -805,33 +826,31 @@ def longitude(
         - Section 5.4.7 *THE SPACECRAFT'S LONGITUDE*
     """
     
-    empty = sl_enums.AngleHemisphere(angle=0 * u.deg, hemisphere=sl_enums.Hemisphere.EQUATOR)
-    
     # >>> Validation
     
     # * orbital_elements
     
     err_msg: str | None = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * latitude
     
-    err_msg = sl_validator.validate_type("latitude", latitude, sl_enums.AngleHemisphere)
+    err_msg = sl_validator.validate_type("latitude", latitude, AngleHemisphere)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * epoch
     
     err_msg = sl_validator.validate_time("epoch", epoch)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * orbit_time
     
     err_msg = sl_validator.validate_quantity("orbit_time", orbit_time, u.s)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -927,9 +946,9 @@ def longitude(
         
         hemisphere = sl_enums.Hemisphere.WEST
     
-    return sl_enums.AngleHemisphere(angle=long, hemisphere=hemisphere)
+    return AngleHemisphere(angle=long, hemisphere=hemisphere)
 
-def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> ty.List[u.Quantity]:
+def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Calculates the **horizon footprint** for maximum line of sight.
 
@@ -938,7 +957,7 @@ def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> t
     :param altitude: Altitude of the spacecraft
     :type altitude: u.Quantity
     :return: [horizon footprint, tangent point angle, line of sight angle, instantaneous access area]
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📌 **Notes**
     
@@ -958,21 +977,19 @@ def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> t
         - Section 14.1.2 *Access Area*
     """
     
-    empty: ty.List[u.Quantity] = [0 * u.km, 0 * u.rad, 0 * u.rad, 0 * u.rad]
-    
     # >>> Validation
     
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * altitude
     
     err_msg = sl_validator.validate_quantity("altitude", altitude, u.km)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -983,7 +1000,7 @@ def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> t
         
         sl_logger.logger.warning("'altitude' cannot be negative")
         
-        return empty
+        return None
     
     # ? Tangent point angle
     
@@ -1006,14 +1023,14 @@ def horizon_footprint(attractor: sl_bodies.Attractor, altitude: u.Quantity) -> t
 # * walter
 
 def keplerian_to_equinoctial(
-    orbital_elements: sl_orbital_elements.OrbitalElements) -> sl_orbital_elements.EquinoctialOrbitalElements:
+    orbital_elements: sl_orbital_elements.OrbitalElements) -> ty.Optional[sl_orbital_elements.EquinoctialOrbitalElements]:
     """
     Orbital Elements --> Equinoctial Orbital Elements
 
     :param orbital_elements: Orbital Elements
     :type orbital_elements: sl_orbital_elements.OrbitalElements
     :return: Equinoctial Orbital Elements
-    :rtype: sl_orbital_elements.EquinoctialOrbitalElements
+    :rtype: ty.Optional[sl_orbital_elements.EquinoctialOrbitalElements]
     
     📌 **Notes**
     
@@ -1033,7 +1050,7 @@ def keplerian_to_equinoctial(
     
     err_msg: str | None = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return sl_orbital_elements.EquinoctialOrbitalElements()
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -1064,7 +1081,7 @@ def keplerian_to_equinoctial(
 
 def perifocal_to_geocentric_equatorial_position_vector(
     orbital_elements: sl_orbital_elements.OrbitalElements,
-    perifocal_position: u.Quantity) -> u.Quantity:
+    perifocal_position: u.Quantity) -> ty.Optional[u.Quantity]:
     """
     Perifocal Frame --> Geocentric Equatiorial Frame for a given position vector
 
@@ -1073,7 +1090,7 @@ def perifocal_to_geocentric_equatorial_position_vector(
     :param perifocal_position: Position vector in Perifocal Frame
     :type perifocal_position: u.Quantity
     :return: Position vector in Geocentric Equatiorial Frame
-    :rtype: u.Quantity
+    :rtype: ty.Optional[u.Quantity]
     
     📖 **References**
     
@@ -1081,21 +1098,19 @@ def perifocal_to_geocentric_equatorial_position_vector(
         - Section 13.1.4 *Orbital Reference Frames*
     """
     
-    empty: u.Quantity = np.zeros(3) * u.km
-    
     # >>> Validation
     
     # * orbital_elements
     
     err_msg: str | None = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * perifocal_position
     
     err_msg = sl_validator.validate_quantity_vector("perifocal_position", perifocal_position, u.km, 3)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -1108,7 +1123,7 @@ def perifocal_to_geocentric_equatorial_position_vector(
 def position_vector_representations(
     orbital_elements: sl_orbital_elements.OrbitalElements,
     flight_path_angle: u.Quantity,
-    position_magnitude: u.Quantity) -> ty.List[u.Quantity]:
+    position_magnitude: u.Quantity) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Given the orbital elements, flight path angle, and the absolute value of the position vector, calculates all the
     position vector representations in the following reference frames:
@@ -1125,7 +1140,7 @@ def position_vector_representations(
     :param position_magnitude: Position vector magnitude
     :type position_magnitude: u.Quantity
     :return: Position vector representations
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📖 **References**
     
@@ -1133,27 +1148,25 @@ def position_vector_representations(
         - Section 13.1.5 *Vector Representations*
     """
     
-    empty: u.Quantity = [np.zeros(3) * u.km, np.zeros(3) * u.km, np.zeros(3) * u.km, np.zeros(3) * u.km]
-    
     # >>> Validation
     
     # * orbital_elements
     
     err_msg: str | None = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * flight_path_angle
     
     err_msg = sl_validator.validate_quantity_angle("flight_path_angle", flight_path_angle)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * position_magnitude
     
     err_msg = sl_validator.validate_quantity("position_magnitude", position_magnitude, u.km)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -1194,7 +1207,7 @@ def position_vector_representations(
 def velocity_vector_representations(
     orbital_elements: sl_orbital_elements.OrbitalElements,
     flight_path_angle: u.Quantity,
-    velocity_magnitude: u.Quantity) -> ty.List[u.Quantity]:
+    velocity_magnitude: u.Quantity) -> ty.Optional[ty.List[u.Quantity]]:
     """
     Given the orbital elements, flight path angle, and the absolute value of the velocity vector, calculates all the
     velocity vector representations in the following reference frames:
@@ -1211,7 +1224,7 @@ def velocity_vector_representations(
     :param velocity_magnitude: Velocity vector magnitude
     :type velocity_magnitude: u.Quantity
     :return: Velocity vector representations
-    :rtype: ty.List[u.Quantity]
+    :rtype: ty.Optional[ty.List[u.Quantity]]
     
     📖 **References**
     
@@ -1219,27 +1232,25 @@ def velocity_vector_representations(
         - Section 13.1.5 *Vector Representations*
     """
     
-    empty: u.Quantity = [np.zeros(3) * u.km / u.s, np.zeros(3) * u.km / u.s, np.zeros(3) * u.km / u.s, np.zeros(3) * u.km / u.s]
-    
     # >>> Validation
     
     # * orbital_elements
     
     err_msg: str | None = sl_validator.validate_orbital_elements(orbital_elements)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * flight_path_angle
     
     err_msg = sl_validator.validate_quantity_angle("flight_path_angle", flight_path_angle)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * velocity_magnitude
     
     err_msg = sl_validator.validate_quantity("velocity_magnitude", velocity_magnitude, u.km / u.s)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     
@@ -1282,7 +1293,7 @@ def eclipse_duration(
     circular_orbit_radius: u.Quantity,
     inclination: u.Quantity,
     right_ascension_ascending_node: u.Quantity,
-    right_ascension_sun: u.Quantity) -> ty.Tuple[u.Quantity, bool, u.Quantity, bool]:
+    right_ascension_sun: u.Quantity) -> ty.Optional[ty.Tuple[u.Quantity, bool, u.Quantity, bool]]:
     """
     Calculates the **eclispe** duration for the given orbit.
 
@@ -1297,7 +1308,7 @@ def eclipse_duration(
     :param right_ascension_sun: Right ascension of the sun
     :type right_ascension_sun: u.Quantity
     :return: Beta angle, eclipse condition, eclipse duration, hot case
-    :rtype: ty.Tuple[u.Quantity, bool, u.Quantity, bool]
+    :rtype: ty.Optional[ty.Tuple[u.Quantity, bool, u.Quantity, bool]]
     
     📌 **Notes**
     
@@ -1311,39 +1322,37 @@ def eclipse_duration(
         - Section 14.1.1 *Eclipse Duration*
     """
     
-    empty: ty.Tuple[u.Quantity, bool, u.Quantity, bool] = (0 * u.rad, False, 0 * u.s, False)
-    
     # >>> Validation
     
     # * attractor
     
     err_msg: str | None = sl_validator.validate_attractor(attractor)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * circular_orbit_radius
     
     err_msg = sl_validator.validate_quantity("circular_orbit_radius", circular_orbit_radius, u.km)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * inclination
     
     err_msg = sl_validator.validate_quantity("inclination", inclination, u.deg)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * right_ascension_ascending_node
     
     err_msg = sl_validator.validate_quantity("right_ascension_ascending_node", right_ascension_ascending_node, u.deg)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # * right_ascension_sun
     
     err_msg = sl_validator.validate_quantity("right_ascension_sun", right_ascension_sun, u.deg)
     
-    if err_msg: sl_logger.logger.warning(err_msg); return empty
+    if err_msg: sl_logger.logger.warning(err_msg); return None
     
     # >>> Algorithm
     

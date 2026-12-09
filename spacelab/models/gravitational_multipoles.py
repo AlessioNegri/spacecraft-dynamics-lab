@@ -4,13 +4,12 @@ import numpy as np
 import pathlib as pl
 import typing as ty
 
-from spacelab.utils.logger import logger
-from spacelab.utils.singleton import Singleton
-from spacelab.utils.validator import validate_quantity
-
 import spacelab.bodies as sl_bodies
+import spacelab.utils.logger as sl_logger
+import spacelab.utils.singleton as sl_singleton
+import spacelab.utils.validator as sl_validator
 
-class GravitationalMultipoles(Singleton):
+class GravitationalMultipoles(sl_singleton.Singleton):
     """
     **Gravitational multipoles** describes the spatial distribution of mass and momentum in a gravitational system,
     breaking down a complex gravitational field into a series of terms with increasingly finer angular features.
@@ -84,13 +83,13 @@ class GravitationalMultipoles(Singleton):
         
         if not file.exists():
             
-            logger.error(f"File {file} not found")
+            sl_logger.logger.error(f"File {file} not found")
             
             return
         
         with open(file=file, mode="r", newline="") as f:
             
-            logger.info(f"File {file} loaded")
+            sl_logger.logger.info(f"File {file} loaded")
             
             reader: csv.DictReader[str] = csv.DictReader(f)
             
@@ -110,7 +109,10 @@ class GravitationalMultipoles(Singleton):
                 
                     self.J[(n, m)] = np.sqrt(self.C[(n, m)]**2 + self.S[(n, m)]**2)
     
-    def calc_earth_reduced_harmonic_coefficients(self, semimajor_axis: u.Quantity, eccentricity: u.Quantity) -> bool:
+    def calc_earth_reduced_harmonic_coefficients(
+        self,
+        semimajor_axis: u.Quantity,
+        eccentricity: u.Quantity) -> bool:
         """
         Calculates the earth reduced harmonic coefficients :math:`j_{nm}`.
         
@@ -135,17 +137,17 @@ class GravitationalMultipoles(Singleton):
         
         # * semimajor_axis
         
-        err_msg: str | None = validate_quantity("semimajor_axis", semimajor_axis, u.m)
+        err_msg: str | None = sl_validator.validate_quantity("semimajor_axis", semimajor_axis, u.m)
         
-        if err_msg: logger.warning(err_msg); return False
+        if err_msg: sl_logger.logger.warning(err_msg); return False
         
         sma: float = semimajor_axis.to_value(u.km)
         
         # * eccentricity
         
-        err_msg = validate_quantity("eccentricity", eccentricity, u.one)
+        err_msg = sl_validator.validate_quantity("eccentricity", eccentricity, u.one)
         
-        if err_msg: logger.warning(err_msg); return False
+        if err_msg: sl_logger.logger.warning(err_msg); return False
         
         ecc: float = eccentricity.to_value(u.one)
         
@@ -157,7 +159,7 @@ class GravitationalMultipoles(Singleton):
             
             err_msg = f"Semimajor axis shall be greater than Earth radius ({sma} km < {r_e} km)"
             
-            logger.warning(err_msg)
+            sl_logger.logger.warning(err_msg)
             
             return False
         

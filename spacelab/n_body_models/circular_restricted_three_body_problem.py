@@ -80,7 +80,7 @@ class Orbit:
     @staticmethod
     def orbit_parameters(
         body_1: sl_bodies.Attractor,
-        body_2: sl_bodies.Attractor) -> sl_orbit_parameters.OrbitParametersCR3BP:
+        body_2: sl_bodies.Attractor) -> ty.Optional[sl_orbit_parameters.OrbitParametersCR3BP]:
         """
         Calculate the orbit parameters of the *restricted three-body problem*.
 
@@ -89,7 +89,7 @@ class Orbit:
         :param body_2: Second body
         :type body_2: sl_bodies.Attractor
         :return: Orbit parameters
-        :rtype: sl_orbit_parameters.OrbitParametersCR3BP
+        :rtype: ty.Optional[sl_orbit_parameters.OrbitParametersCR3BP]
         
         📌 **Notes**
         
@@ -117,13 +117,13 @@ class Orbit:
         
         err_msg: str | None = sl_validator.validate_attractor(body_1)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return parameters
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # * body_2
         
         err_msg = sl_validator.validate_attractor(body_2)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return parameters
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # >>> Algorithm
         
@@ -214,7 +214,7 @@ class Orbit:
     def zero_velocity_curves(
         body_1: sl_bodies.Attractor,
         body_2: sl_bodies.Attractor,
-        jacobi_constant: u.Quantity) -> np.ndarray:
+        jacobi_constant: u.Quantity) -> ty.Optional[np.ndarray]:
         """
         Calculates the **Zero Velocity Curves** (*ZVC*), a.k.a. **Hill curve** (after the astronomer Hill studied it in
         detail in the 19th century), given the *Jacobi constant/integral*.
@@ -229,7 +229,7 @@ class Orbit:
         :param jacobi_constant: Jacobi constant
         :type jacobi_constant: u.Quantity
         :return: Zero Velocity Curves
-        :rtype: np.ndarray
+        :rtype: ty.Optional[np.ndarray]
         
         📌 **Notes**
         
@@ -267,19 +267,19 @@ class Orbit:
         
         err_msg: str | None = sl_validator.validate_attractor(body_1)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return np.zeros(shape=(size, size))
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # * body_2
         
         err_msg = sl_validator.validate_attractor(body_2)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return np.zeros(shape=(size, size))
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # * jacobi_constant
         
         err_msg = sl_validator.validate_quantity("jacobi_constant", jacobi_constant, u.km**2 / u.s**2)
         
-        if err_msg: sl_logger.logger.warning(err_msg); return np.zeros(shape=(size, size))
+        if err_msg: sl_logger.logger.warning(err_msg); return None
         
         # >>> Algorithm
         

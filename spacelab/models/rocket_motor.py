@@ -1,10 +1,11 @@
 import astropy.units as u
 import dataclasses as dc
 import numpy as np
+import typing as ty
 
-from spacelab.bodies import Attractor, BODIES
-from spacelab.utils.logger import logger
-from spacelab.utils.validator import validate_quantity, validate_attractor
+import spacelab.bodies as sl_bodies
+import spacelab.utils.logger as sl_logger
+import spacelab.utils.validator as sl_validator
 
 @dc.dataclass
 class RocketMotor:
@@ -44,16 +45,19 @@ class RocketMotor:
     spacecraft_mass : u.Quantity
     propellant_mass : u.Quantity = 0 * u.kg
     
-    def calc_propellant_mass(self, delta_velocity: u.Quantity, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_propellant_mass(
+        self,
+        delta_velocity: u.Quantity,
+        attractor: sl_bodies.Attractor = sl_bodies.Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the propellant mass required for a given delta velocity using the **ideal rocket equation**.
 
         :param delta_velocity: Delta velocity
         :type delta_velocity: u.Quantity
         :param attractor: Main attractor, defaults to Attractor.EARTH
-        :type attractor: Attractor, optional
+        :type attractor: sl_bodies.Attractor, optional
         :return: Propellant mass
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
 
         📌 **Notes**
 
@@ -73,19 +77,19 @@ class RocketMotor:
         
         # * delta_velocity
         
-        error_msg: str | None = validate_quantity('delta_velocity', delta_velocity, u.km / u.s)
+        error_msg: str | None = sl_validator.validate_quantity('delta_velocity', delta_velocity, u.km / u.s)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.kg
+        if error_msg: sl_logger.logger.warning(error_msg); return None
         
         dv: float = delta_velocity.to_value(u.km / u.s)
         
         # * attractor
         
-        error_msg = validate_attractor(attractor)
+        error_msg = sl_validator.validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.kg
+        if error_msg: sl_logger.logger.warning(error_msg); return None
         
-        g_0: float = BODIES[attractor].g_0.to_value(u.km / u.s**2)
+        g_0: float = sl_bodies.BODIES[attractor].g_0.to_value(u.km / u.s**2)
         
         # * specific_impulse
         
@@ -95,7 +99,7 @@ class RocketMotor:
         
             error_msg = f"Specific impulse shall be greater than zero ({i_sp} s <= 0 s)"
             
-            logger.warning(error_msg)
+            sl_logger.logger.warning(error_msg)
             
             return 0 * u.kg
         
@@ -107,16 +111,19 @@ class RocketMotor:
         
         return self.propellant_mass
     
-    def calc_burn_time(self, propellant_mass: u.Quantity, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_burn_time(
+        self,
+        propellant_mass: u.Quantity,
+        attractor: sl_bodies.Attractor = sl_bodies.Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the burn time.
 
         :param propellant_mass: Propellant mass
         :type propellant_mass: u.Quantity
-        :param attractor: Main attractor, defaults to Attractor.EARTH
-        :type attractor: Attractor, optional
+        :param attractor: Main attractor, defaults to sl_bodies.Attractor.EARTH
+        :type attractor: sl_bodies.Attractor, optional
         :return: Burn time
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
 
         📖 **References**
 
@@ -133,19 +140,19 @@ class RocketMotor:
         
         # * propellant_mass
         
-        error_msg: str | None = validate_quantity('propellant_mass', propellant_mass, u.kg)
+        error_msg: str | None = sl_validator.validate_quantity('propellant_mass', propellant_mass, u.kg)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.s
+        if error_msg: sl_logger.logger.warning(error_msg); return None
         
         m_prop: float = propellant_mass.to_value(u.kg)
         
         # * attractor
         
-        error_msg = validate_attractor(attractor)
+        error_msg = sl_validator.validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.s
+        if error_msg: sl_logger.logger.warning(error_msg); return None
         
-        g_0: float = BODIES[attractor].g_0.to_value(u.m / u.s**2)
+        g_0: float = sl_bodies.BODIES[attractor].g_0.to_value(u.m / u.s**2)
         
         # * specific_impulse
         
@@ -155,9 +162,9 @@ class RocketMotor:
         
             error_msg = f"Specific impulse shall be greater than zero ({i_sp} s <= 0 s)"
             
-            logger.warning(error_msg)
+            sl_logger.logger.warning(error_msg)
             
-            return 0 * u.s
+            return None
         
         # * thrust
         
@@ -167,9 +174,9 @@ class RocketMotor:
                 
             error_msg = f"Thrust shall be greater than zero ({T} N <= 0 N)"
             
-            logger.warning(error_msg)
+            sl_logger.logger.warning(error_msg)
             
-            return 0 * u.s
+            return None
         
         # >>> Algorithm
         
@@ -180,14 +187,16 @@ class RocketMotor:
         
         return burn_time
     
-    def calc_effective_exhaust_velocity(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_effective_exhaust_velocity(
+        self,
+        attractor: sl_bodies.Attractor = sl_bodies.Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the effective exhaust velocity.
 
-        :param attractor: Main attractor, defaults to Attractor.EARTH
-        :type attractor: Attractor
+        :param attractor: Main attractor, defaults to sl_bodies.Attractor.EARTH
+        :type attractor: sl_bodies.Attractor
         :return: Effective exhaust velocity
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
 
         📖 **References**
 
@@ -204,11 +213,11 @@ class RocketMotor:
         
         # >>> Validation
         
-        error_msg: str | None = validate_attractor(attractor)
+        error_msg: str | None = sl_validator.validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.m / u.s
+        if error_msg: sl_logger.logger.warning(error_msg); return None
         
-        g_0: u.Quantity = BODIES[attractor].g_0.to(u.m / u.s**2)
+        g_0: u.Quantity = sl_bodies.BODIES[attractor].g_0.to(u.m / u.s**2)
         
         # >>> Algorithm
         
@@ -218,14 +227,16 @@ class RocketMotor:
         
         return c
     
-    def calc_propellant_mass_flow_rate(self, attractor: Attractor = Attractor.EARTH) -> u.Quantity:
+    def calc_propellant_mass_flow_rate(
+        self,
+        attractor: sl_bodies.Attractor = sl_bodies.Attractor.EARTH) -> ty.Optional[u.Quantity]:
         """
         Calculates the propellant mass flow-rate.
 
-        :param attractor: Main attractor, defaults to Attractor.EARTH
-        :type attractor: Attractor
+        :param attractor: Main attractor, defaults to sl_bodies.Attractor.EARTH
+        :type attractor: sl_bodies.Attractor
         :return: Propellant mass flow-rate
-        :rtype: u.Quantity
+        :rtype: ty.Optional[u.Quantity]
 
         📖 **References**
 
@@ -242,9 +253,9 @@ class RocketMotor:
         
         # >>> Validation
                 
-        error_msg: str | None = validate_attractor(attractor)
+        error_msg: str | None = sl_validator.validate_attractor(attractor)
         
-        if error_msg: logger.warning(error_msg); return 0 * u.kg / u.s
+        if error_msg: sl_logger.logger.warning(error_msg); return None
         
         # >>> Algorithm
         
@@ -256,9 +267,9 @@ class RocketMotor:
             
             error_msg = f"Effective exhaust velocity shall be greater than zero ({c} m/s <= 0 m/s)"
             
-            logger.warning(error_msg)
+            sl_logger.logger.warning(error_msg)
             
-            return 0 * u.kg / u.s
+            return None
         
         m_dot: u.Quantity = T / c
         

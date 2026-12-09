@@ -1161,7 +1161,7 @@ async def put_tools_super_synchronous_transfer(data: schema.ToolsSSTOInModelInfo
 
         for ratio in ratios:
             
-            apoapsis_radius: float = ratio * constants.geocentric_equatorial_radius
+            apoapsis_radius: float = ratio * constants.geocentric_equatorial_radius.to_value(u.km)
             
             ssto = sl_orbital_elements.OrbitalElements(inclination=inc_deg * u.deg)
             

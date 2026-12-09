@@ -67,18 +67,18 @@ def test_elliptical_orbit_round_trip_after_half_period():
 
 
 @pytest.mark.parametrize(
-    ("function", "args", "expected_unit"),
+    ("function", "args"),
     [
-        pytest.param(sl_position.circular_orbit_time, (1 * u.s, 1000 * u.s), u.s, id="circular-time-angle-unit"),
-        pytest.param(sl_position.circular_orbit_time, (90 * u.deg, 0 * u.s), u.s, id="circular-time-nonpositive-period"),
-        pytest.param(sl_position.circular_orbit_true_anomaly, (-1 * u.s, 1000 * u.s), u.deg, id="circular-anomaly-negative-time"),
-        pytest.param(sl_position.circular_orbit_true_anomaly, (250 * u.s, 0 * u.s), u.deg, id="circular-anomaly-nonpositive-period"),
+        pytest.param(sl_position.circular_orbit_time, (1 * u.s, 1000 * u.s), id="circular-time-angle-unit"),
+        pytest.param(sl_position.circular_orbit_time, (90 * u.deg, 0 * u.s), id="circular-time-nonpositive-period"),
+        pytest.param(sl_position.circular_orbit_true_anomaly, (-1 * u.s, 1000 * u.s), id="circular-anomaly-negative-time"),
+        pytest.param(sl_position.circular_orbit_true_anomaly, (250 * u.s, 0 * u.s), id="circular-anomaly-nonpositive-period"),
     ],
 )
-def test_circular_orbit_invalid_inputs_return_zero(function, args, expected_unit):
+def test_circular_orbit_invalid_inputs_return_none(function, args):
     result = function(*args)
 
-    assert result == 0 * expected_unit
+    assert result is None
 
 
 @pytest.mark.parametrize("eccentricity", [-0.1, 1.0])
@@ -89,7 +89,7 @@ def test_elliptical_orbit_time_rejects_non_elliptic_eccentricity(eccentricity):
         eccentricity * u.one,
     )
 
-    assert result == 0 * u.s
+    assert result is None
 
 
 @pytest.mark.parametrize("eccentricity", [-0.1, 1.0])
@@ -100,7 +100,7 @@ def test_elliptical_orbit_true_anomaly_rejects_non_elliptic_eccentricity(eccentr
         eccentricity * u.one,
     )
 
-    assert result == 0 * u.deg
+    assert result is None
 
 
 def test_elliptical_orbit_true_anomaly_rejects_nonpositive_time_of_flight():
@@ -110,7 +110,7 @@ def test_elliptical_orbit_true_anomaly_rejects_nonpositive_time_of_flight():
         0.3 * u.one,
     )
 
-    assert result == 0 * u.deg
+    assert result is None
     
 def test_parabolic_orbit_time():
     """:cite:`curtis` EXAMPLE 3.4"""
@@ -140,7 +140,7 @@ def test_parabolic_orbit_true_anomaly_rejects_nonpositive_time_of_flight():
         attractor=sl_bodies.Attractor.EARTH,
     )
 
-    assert nu == 0 * u.deg
+    assert nu is None
 
 def test_hyperbolic_orbit_time():
     """:cite:`curtis` EXAMPLE 3.5"""
@@ -165,7 +165,7 @@ def test_hyperbolic_orbit_true_anomaly():
     assert np.isclose(nu.to_value(u.deg), 107.78, atol=1e-2)
 
 
-def test_hyperbolic_orbit_true_anomaly_invalid_eccentricity_unit_returns_zero():
+def test_hyperbolic_orbit_true_anomaly_invalid_eccentricity_unit_returns_none():
     nu = sl_position.hyperbolic_orbit_true_anomaly(
         time_of_flight=1000 * u.s,
         specific_angular_momentum=100_170 * u.km**2 / u.s,
@@ -173,7 +173,7 @@ def test_hyperbolic_orbit_true_anomaly_invalid_eccentricity_unit_returns_zero():
         attractor=sl_bodies.Attractor.EARTH,
     )
 
-    assert nu == 0 * u.deg
+    assert nu is None
 
 
 def test_hyperbolic_orbit_true_anomaly_rejects_eccentricity_at_or_below_one():
@@ -184,7 +184,7 @@ def test_hyperbolic_orbit_true_anomaly_rejects_eccentricity_at_or_below_one():
         attractor=sl_bodies.Attractor.EARTH,
     )
 
-    assert nu == 0 * u.deg
+    assert nu is None
 
 
 def test_hyperbolic_orbit_time_rejects_true_anomaly_outside_asymptote():
@@ -195,4 +195,4 @@ def test_hyperbolic_orbit_time_rejects_true_anomaly_outside_asymptote():
         attractor=sl_bodies.Attractor.EARTH,
     )
 
-    assert t == 0 * u.s
+    assert t is None

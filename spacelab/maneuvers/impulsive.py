@@ -2292,7 +2292,7 @@ def super_synchronous_transfer(
     inc_leo: float = leo_inclination.to_value(u.rad)
     inc_geo: float = geo_inclination.to_value(u.rad)
     
-    r_geo: float = sl_physical_constants.geocentric_equatorial_radius
+    r_geo: float = sl_physical_constants.geocentric_equatorial_radius.to_value(u.km)
     
     # ? 0.1 Extract SSTO orbit parameters
     
