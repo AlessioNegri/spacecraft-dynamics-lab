@@ -4,7 +4,7 @@
 
 <p align="center">
   <img
-    src="./spacelab-logo.png"
+    src="https://raw.githubusercontent.com/AlessioNegri/spacecraft-dynamics-lab/main/spacelab-logo.png"
     width="256px"
     alt="ui"
     style="border-radius: 20px"

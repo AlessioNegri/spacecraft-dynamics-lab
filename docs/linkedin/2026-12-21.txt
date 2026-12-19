@@ -1,0 +1,24 @@
+❄️ Happy Winter Solstice!
+
+🚀 SpacecraftDynamicsLab v0.2.0 is here!
+
+This release adds a major step forward in astrodynamics modeling, mission analysis, and spacecraft proximity operations.
+
+✨ Circular Restricted Three-Body Problem (CR3BP) simulations
+✨ Libration-point linearizations and Zero Velocity Curves
+✨ Impulsive and non-impulsive orbital maneuvers
+✨ Rendezvous, docking, and relative-motion tools
+✨ Keplerian ↔ Equinoctial orbital-element conversions
+✨ Herrick-Gibbs orbit determination
+✨ Interplanetary flybys and non-Hohmann transfers
+✨ Frozen, sun-synchronous, GPS, GEO, and commensurate-orbit tools
+✨ 100+ spacecraft models and improved ground-track visualization
+
+The scientific engine behind the desktop application is now published as the open-source #SpaceLab Python library.
+
+🐍 pip install space-laboratory
+
+Explore it on PyPI:
+https://pypi.org/project/space-laboratory/
+
+🔗 GitHub: https://lnkd.in/dqRjqhGF

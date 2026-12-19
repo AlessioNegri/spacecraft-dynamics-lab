@@ -1,0 +1,13 @@
+In 2024/2025 I started working on a project called #SpacecraftSimulator, developed in Python/QML, with the goal of building a Python library for orbital mechanics and a desktop application to visualize the results.
+
+In January 2026, I redesigned the entire architecture:
+• Client: Electron + React
+• Server: FastAPI
+• Database: MongoDB
+• Algorithms: moved into a dedicated Python library called #astro, built on top of #astropy (especially the Quantity class, which gives every variable a physical unit).
+
+The result is #SpacecraftDynamicsLab, now available on GitHub as version 0.1.0.
+
+My hope is that this tool can be useful for students, hobbyists, and space enthusiasts who want to explore orbital mechanics and see how algorithms translate into real visualizations — from orbit propagation to maneuvers, transfers, and perturbations.
+
+🔗 GitHub: https://lnkd.in/dqRjqhGF

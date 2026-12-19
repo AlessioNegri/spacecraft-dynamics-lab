@@ -4,8 +4,8 @@
     "delay": 500,
     "terminals": [
         {
-            "name": "client",
-            "icon": "atom-react",
+            "name": "SDL Client",
+            "icon": "rocket-compact",
             "color": "terminal.ansiCyan",
             "cwd": "${workspaceFolder}\\client",
             "shellPath": "C:\\Windows\\System32\\cmd.exe"
@@ -19,11 +19,10 @@
             "commands": [
                 "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass",
                 ".venv\\Scripts\\activate"
-                //uvicorn main:app --reload
             ]
         },
         {
-            "name": "fastapi",
+            "name": "SDL Server",
             "icon": "zap",
             "color": "terminal.ansiGreen",
             "cwd": "${workspaceFolder}\\server",
@@ -31,7 +30,6 @@
             "commands": [
                 "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass",
                 ".venv\\Scripts\\activate"
-                //uvicorn main:app --reload
             ]
         },
         {

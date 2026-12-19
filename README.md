@@ -53,6 +53,22 @@ Spacecraft Dynamics Lab is an experiment:
 
 > Can we build a modern, polished, engineering‑grade scientific tool using web technologies?
 
+## The **SpaceLab** Python Library
+
+**SpaceLab** is the open-source Python library that provides the astrodynamics and spacecraft-dynamics computational engine used by Spacecraft Dynamics Lab.
+
+It includes modules for orbital models, coordinate representations, maneuvers, relative motion, proximity operations, orbital perturbations, interplanetary trajectories, patched-conics analysis, and circular restricted three-body dynamics. SpaceLab is designed for unit-aware scientific calculations with Astropy, NumPy, and SciPy.
+
+SpaceLab is available on the official Python Package Index:
+
+➡️ [SpaceLab on PyPI](https://pypi.org/project/space-laboratory/)
+
+For package installation, examples, and module documentation, see:
+
+```bash
+pip install space-laboratory
+```
+
 ## 🔖 References
 
 Here are some references that were used to develop the application:

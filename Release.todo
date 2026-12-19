@@ -1,0 +1,30 @@
+npx update-browserslist-db@latest
+
+(.venv) PS C:\Projects\spacecraft-dynamics-lab\server> .\build.bat
+
+C:\Projects\spacecraft-dynamics-lab\client>npm run build:win
+
+(.venv) PS C:\Projects\spacecraft-dynamics-lab\docs\sphinx> .\create.bat
+
+twine upload --repository testpypi dist/*
+
+pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple space-laboratory
+
+git commit -m "[Task] Prepare v0.2.0 release" -m "Closes #N"
+git push origin main
+
+git tag -a v0.2.0 -m "SpacecraftDynamicsLab v0.2.0"
+git push origin v0.2.0
+git show v0.2.0
+
+Field	        Value
+Tag	            v0.2.0
+Release title	SpacecraftDynamicsLab v0.2.0
+Target	        main
+Release notes	Description of new features and improvements
+Assets	        Both Windows executables
+Pre-release	    Enable only if you intend to label this release as a pre-release
+
+git switch main
+git branch Release/v0.2.0 v0.2.0
+git push -u origin Release/v0.2.0

@@ -193,7 +193,8 @@ export default function GitHubIssuesDialog(props: Readonly<Props>): react.JSX.El
                                         align="end"
                                         className={utility.cn("w-150 bg-neutral-900 border border-blue-400/50",
                                             "rounded-lg p-4 text-justify shadow-[0_0_20px_rgba(0,0,0,0.4)]",
-                                            "text-sm text-neutral-200 leading-relaxed select-text")}
+                                            "text-sm text-neutral-200 leading-relaxed select-text",
+                                        "max-h-150 overflow-y-auto")}
                                     >
                     
                                         <div className="space-y-2">

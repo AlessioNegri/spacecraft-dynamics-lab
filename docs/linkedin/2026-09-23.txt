@@ -1,0 +1,17 @@
+🍂 Happy Autumn Equinox!
+
+A quick preview of the new features coming to #SpacecraftDynamicsLab; I’m excited to share them with you.
+
+✨ 100+ new 3D spacecraft models
+✨ Atmospheric model
+✨ Better Ground Track visualization (with Horizon Footprint)
+✨ Rendezvous & Docking preliminary tools
+✨ Non‑Hohmann transfer family
+✨ Non‑Impulsive Maneuvers
+✨ Super‑Synchronous Transfer
+✨ Circular Restricted Three‑Body Problem (CR3BP)
+✨ Zero Velocity Curves (ZVC)
+
+Stay tuned!
+
+🔗 GitHub: https://lnkd.in/dqRjqhGF

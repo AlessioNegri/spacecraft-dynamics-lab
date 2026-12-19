@@ -43,7 +43,7 @@ export default function AboutDialog(props: Readonly<Props>): react.JSX.Element
 
                     <Row left="Version" right="v0.2.0" />
 
-                    <Row left="Release" right="2026.XX.XX" />
+                    <Row left="Release" right="2026.12.21" />
 
                     <Row left="License" right="MIT License" />
 

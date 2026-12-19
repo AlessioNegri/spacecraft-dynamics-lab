@@ -1,9 +1,12 @@
 [
     "aaron-bond.better-comments",
     "alefragnani.separators",
+    "antfu.icons-carbon",
     "bradlc.vscode-tailwindcss",
+    "cameron.vscode-pytest",
     "catppuccin.catppuccin-vsc",
     "catppuccin.catppuccin-vsc-icons",
+    "davidanson.vscode-markdownlint",
     "davidbwaters.macos-modern-theme",
     "dsznajder.es7-react-js-snippets",
     "fabiospampinato.vscode-terminals",
@@ -26,5 +29,6 @@
     "repreng.csv",
     "sonarsource.sonarlint-vscode",
     "tamasfe.even-better-toml",
+    "thang-nm.catppuccin-perfect-icons",
     "zainchen.json"
 ]

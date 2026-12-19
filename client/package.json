@@ -1,6 +1,6 @@
 {
   "name": "spacecraft-dynamics-lab",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spacecraft Dynamics Lab Frontend",
   "main": "./out/main/index.js",
   "author": "Alessio Negri",
@@ -15,7 +15,7 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "start": "cls && electron-vite preview",
     "dev": "cls && electron-vite dev",
-    "build": "cls && npm run typecheck && electron-vite build && node scripts/copy-cesium.js",
+    "build": "cls && npm run typecheck && electron-vite build && node scripts/copy-assets.mjs",
     "postinstall": "electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win portable",

@@ -25,7 +25,11 @@ export default vite.defineConfig(
         plugins:
         [
             react(),
-            cesium()
-        ]
+            cesium() // ! Leave to avoid rendering problems on Orbit page
+        ],
+        // define:
+        // {
+        //     CESIUM_BASE_URL: JSON.stringify('/cesium/')
+        // }
     }
 })

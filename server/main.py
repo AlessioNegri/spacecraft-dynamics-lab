@@ -127,15 +127,17 @@ async def lifespan(app: fastapi.FastAPI):
     
 # --- APP ---
 
-app: fastapi.FastAPI = fastapi.FastAPI(title="Spacecraft Dynamics Lab - Server",
-                                       version="1.0.0",
-                                       lifespan=lifespan)
+app: fastapi.FastAPI = fastapi.FastAPI(
+    title="Spacecraft Dynamics Lab - Server",
+    version="0.2.0",
+    lifespan=lifespan)
 
-app.add_middleware(CORSMiddleware,
-                   allow_origins=[ 'http://localhost:5173', 'http://127.0.0.1:5173' ], # ? Electron App
-                   allow_credentials=True,
-                   allow_methods=["*"],
-                   allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[ 'http://localhost:5173', 'http://127.0.0.1:5173' ], # ? Electron App
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"])
 
 app.state.wsm = WebSocketManager()
 

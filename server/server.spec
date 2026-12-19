@@ -48,8 +48,8 @@ pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 version_info = VSVersionInfo(
     ffi=FixedFileInfo(
-        filevers=(0, 1, 0, 0),
-        prodvers=(0, 1, 0, 0),
+        filevers=(0, 2, 0, 0),
+        prodvers=(0, 2, 0, 0),
         mask=0x3f,
         flags=0x0,
         OS=0x40004,
@@ -64,12 +64,12 @@ version_info = VSVersionInfo(
                 [
                     StringStruct('CompanyName', 'Alessio Negri'),
                     StringStruct('FileDescription', 'Spacecraft Dynamics Lab Backend Service'),
-                    StringStruct('FileVersion', '0.1.0'),
+                    StringStruct('FileVersion', '0.2.0'),
                     StringStruct('InternalName', 'SpacecraftDynamicsLabService'),
                     StringStruct('LegalCopyright', '© 2026 Alessio Negri'),
                     StringStruct('OriginalFilename', 'SpacecraftDynamicsLabService.exe'),
                     StringStruct('ProductName', 'Spacecraft Dynamics Lab'),
-                    StringStruct('ProductVersion', '0.1.0')
+                    StringStruct('ProductVersion', '0.2.0')
                 ]
             )
         ]),

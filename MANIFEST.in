@@ -1,0 +1,4 @@
+include PyPI-README.md
+include LICENSE
+recursive-include spacelab *.csv
+exclude README.md

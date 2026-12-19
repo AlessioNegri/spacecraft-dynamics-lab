@@ -32,5 +32,6 @@
     "editor.fontLigatures": true,
     "terminal.integrated.fontFamily": "'FiraCode Nerd Font Mono'",
     "debug.console.fontFamily": "'FiraCode Nerd Font Mono'",
-    "outputView.fontFamily": "'FiraCode Nerd Font Mono'"
+    "outputView.fontFamily": "'FiraCode Nerd Font Mono'",
+    "python-envs.defaultEnvManager": "ms-python.python:venv"
 }

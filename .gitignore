@@ -6,6 +6,7 @@ docs/sphinx/api
 docs/videos/*mp4
 htmlcov/
 space_laboratory.egg-info/
+spacelab-releases
 spacelab_test.egg-info/
 __pycache__
 .coverage
